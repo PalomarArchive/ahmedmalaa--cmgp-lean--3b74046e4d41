@@ -1,6 +1,6 @@
-# Lean 4 formalization of Theorems 2 to 5 of "Bayesian Inference of Individualized Treatment Effects using Multi-task Gaussian Processes", with a guarantee for the selected hyper-parameter
+# Lean 4 formalization of Theorems 2 to 5 of "Bayesian Inference of Individualized Treatment Effects using Multi-task Gaussian Processes"
 
-Source: Ahmed M. Alaa and Mihaela van der Schaar, [Bayesian Inference of Individualized Treatment Effects using Multi-task Gaussian Processes](https://arxiv.org/abs/1704.02801v2), NIPS 2017. The formalization follows the authors' revised manuscript of December 2026, whose Section 4 adds Theorems 3 to 5. Theorem 6 below is not in that manuscript and is first presented here.
+Source: Ahmed M. Alaa and Mihaela van der Schaar, [Bayesian Inference of Individualized Treatment Effects using Multi-task Gaussian Processes](https://arxiv.org/abs/1704.02801v2), NIPS 2017. The formalization follows the new results in Section 4 which adds Theorems 3 to 5. Theorem 6 below is not in that manuscript and is first presented here.
 
 ## Setting
 
