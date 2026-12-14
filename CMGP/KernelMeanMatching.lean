@@ -64,9 +64,9 @@ theorem bddBelow_ridgeObjective (g : H) :
     rintro _ ⟨a, rfl⟩
     exact ridgeObjective_nonneg _ (fun j => sq_nonneg _) g a⟩
 
-/-- The infimum defining the kernel mean matching discrepancy is attained, and equals the
-posterior variance of the functional represented by the arm's mean counterfactual
-representation. -/
+/-- The infimum defining the kernel mean matching discrepancy equals the posterior variance of the
+functional represented by the arm's mean counterfactual representation. Attainment, at the
+ridge weights, is `IsRidgeGram.ridgeMin_eq_ridgeObjective`, used in the proof. -/
 theorem kernelMeanMatching_eq (hσ : ∀ w, 0 < σ w) (w : Bool) :
     kernelMeanMatching Φ W σ w = featurePosteriorVariance Φ W σ (armMeanEmbedding Φ W w) := by
   have hA := isRidgeGram Φ W σ hσ

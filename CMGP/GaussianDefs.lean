@@ -60,7 +60,10 @@ def crossCovariance {n : ℕ} (W : Fin n → Bool) (K : Matrix (Fin n × Bool) (
   fun j => K p (j, W j)
 
 /-- The Gaussian process posterior mean of the latent value with index `p = (i, w)` given factual
-outcomes `y`: `K_θ(x)ᵀ (K_θ(X, X) + Σ)⁻¹ y`, as in line 14 of Algorithm 1 of the paper. -/
+outcomes `y`: `K_θ(x)ᵀ (K_θ(X, X) + Σ)⁻¹ y`, as in line 14 of Algorithm 1 of the paper. The
+formula uses Mathlib's matrix inverse, which is `0` for a singular matrix; it is the posterior
+mean when the factual covariance is invertible and the data follow the Gaussian process model
+(`gaussianProcess_posteriorMean`). -/
 noncomputable def gpPosteriorMean {n : ℕ} (W : Fin n → Bool)
     (K : Matrix (Fin n × Bool) (Fin n × Bool) ℝ) (σ : Bool → ℝ≥0) (y : Fin n → ℝ)
     (p : Fin n × Bool) : ℝ :=

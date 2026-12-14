@@ -45,7 +45,9 @@ noncomputable def bayesianPEHERisk {n : ℕ} {S : Type*} [MeasurableSpace S]
   ∫ s, empiricalPEHE W fhat yF (fun i => yC i s) ∂Q
 
 /-- The posterior mean estimator `f̂_θ = E_θ[f | D]` at the data: `posteriorMean Q f i w` is the
-mean under the posterior law `Q` of the latent value `f i w`, which stands for `f_w(Xᵢ)`. -/
+mean under the posterior law `Q` of the latent value `f i w`, which stands for `f_w(Xᵢ)`.
+It is Mathlib's integral, which is `0` when `f i w` is not integrable for `Q`; it is the
+ordinary posterior mean when `f i w` is integrable. -/
 noncomputable def posteriorMean {n : ℕ} {S : Type*} [MeasurableSpace S]
     (Q : Measure S) (f : Fin n → Bool → S → ℝ) (i : Fin n) (w : Bool) : ℝ :=
   ∫ s, f i w s ∂Q

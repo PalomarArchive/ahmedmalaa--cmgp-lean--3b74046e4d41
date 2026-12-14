@@ -2,6 +2,8 @@
 % Theorem 6 (selection guarantee) and its proof. Fragment; \input it after
 % appendix_proofs_thm3-5.tex, whose notation, Lemma 1 and Appendix D it uses.
 % Requires amsmath and amssymb.
+% This result is not in the manuscript. It was developed during the Lean formalization;
+% no literature search was made for it and its novelty is unknown.
 % ---------------------------------------------------------------------------
 
 % ----- statement, for Section 4 of the main text -----
@@ -25,6 +27,9 @@ including the risk-based empirical Bayes choice $\theta^* = \arg\min_{\theta \in
 If moreover $B_\theta \leq B$ for all $\theta$, then on the same event the in-sample PEHE of
 $\hat{T}_{\theta^*}$ is at most $\tfrac{2}{n} \big( B^2 + 2 \log(2 n |\Theta| / \delta) \big)
 \min_{\theta \in \Theta} Q(\theta)$.}
+
+\noindent The guarantee concerns minimizers of the criterion $Q$ of Theorem 2. It does not
+cover the leave-one-out objective (11) minimized by Algorithm 1.
 
 % ----- proof, for the appendix -----
 \section*{Appendix E: Proof of Theorem 6}

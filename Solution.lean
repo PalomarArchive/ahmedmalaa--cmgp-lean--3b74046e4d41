@@ -33,7 +33,11 @@ noise has mean zero and is independent of the data and of `f`.
 
 Then the Bayesian PEHE risk of the posterior mean estimator `f̂_θ = E_θ[f | D]` is
 `R(θ, f̂_θ; D) = (1/n) (‖Y^(W) - E_θ[f | D]‖₂² + ‖Var_θ[Y^(1-W) | D]‖₁)`.
-Integrability of the latent values is not needed: only their posterior means enter. -/
+The latent values are not assumed integrable. `posteriorMean` is Mathlib's integral, which is `0`
+for a latent value that is not integrable for `Q`. For such a latent value `posteriorMean`, the
+hypothesis `hmean` and the conclusion refer to this conventional value, not to an ordinary
+posterior mean. When every latent value is `Q`-integrable, all quantities are ordinary
+posterior means and variances. -/
 theorem theorem2_bayesianPEHERisk_posteriorMean (Q : Measure S) [IsProbabilityMeasure Q]
     (W : Fin n → Bool) (yF : Fin n → ℝ) (f : Fin n → Bool → S → ℝ) (yC : Fin n → S → ℝ)
     (hyC : ∀ i, MemLp (yC i) 2 Q)
@@ -47,7 +51,9 @@ the hyper-parameter `θ ∈ Θ`, each satisfying the hypotheses of
 `theorem2_bayesianPEHERisk_posteriorMean`. Then `θ*` minimizes the Bayesian PEHE risk
 `θ ↦ R(θ, f̂_θ; D)` of the posterior mean estimator if and only if it minimizes
 `θ ↦ ‖Y^(W) - E_θ[f | D]‖₂² + ‖Var_θ[Y^(1-W) | D]‖₁`.
-The hyper-parameter set `Θ` is an arbitrary type, and no minimizer is asserted to exist. -/
+The hyper-parameter set `Θ` is an arbitrary type, and no minimizer is asserted to exist. As in
+`theorem2_bayesianPEHERisk_posteriorMean`, the means are Mathlib integrals and are ordinary
+posterior means only for integrable latent values. -/
 theorem theorem2_riskBasedEmpiricalBayes {Θ : Type*}
     (Q : Θ → Measure S) [∀ θ, IsProbabilityMeasure (Q θ)]
     (W : Fin n → Bool) (yF : Fin n → ℝ) (f : Fin n → Bool → S → ℝ) (yC : Fin n → S → ℝ)
@@ -116,9 +122,10 @@ theorem gaussianProcess_counterfactualVariance (h : IsGaussianProcessModel P f �
 /-- **Theorem 2 for the multi-task Gaussian process model.** In the model of the paper, with
 positive noise standard deviations, the Bayesian PEHE risk of the posterior mean estimator is,
 almost surely, `1/n` times `gpEmpiricalBayesObjective W K σ` evaluated at the factual outcomes:
-an explicit function of the data, the kernel matrix and the noise variances. Risk-based
-empirical Bayes therefore selects the kernel and noise hyper-parameters by minimizing
-`gpEmpiricalBayesObjective`. -/
+an explicit function of the data, the kernel matrix and the noise variances. Minimizing the
+risk over the kernel and noise hyper-parameters, the theoretical criterion of Theorem 2, is
+therefore minimizing `gpEmpiricalBayesObjective`. Algorithm 1 of the paper minimizes a
+leave-one-out objective instead, which is not formalized. -/
 theorem theorem2_gaussianProcess (h : IsGaussianProcessModel P f ε K σ) (hσ : ∀ w, 0 < σ w) :
     P[fun ω => empiricalPEHE W (fun i w => (P[f i w | 𝒟]) ω)
         (fun i => Y i (W i) ω) (fun i => Y i (!W i) ω) | 𝒟]
@@ -143,25 +150,37 @@ section Regularizer
 variable {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (ψ : Fin n → H)
   (W : Fin n → Bool) (σ : Bool → ℝ≥0) (B : Matrix Bool Bool ℝ) (y : Fin n → ℝ)
 
-/-- The vector `separablePosteriorMean ψ W σ B y w` represents the posterior mean of `f_w`: its
-value at `Xᵢ` is the Gaussian process posterior mean for the kernel `B k`. -/
+/-- An algebraic identity between two formulas, with no condition on `B`, `σ` or `y`: the value at
+`Xᵢ` of the vector `separablePosteriorMean ψ W σ B y w` is `gpPosteriorMean` for the kernel
+matrix `separableKernel B ψ` of `B k`. Both sides use Mathlib's matrix inverse, which is `0`
+for a singular matrix, so the identity alone does not say that either side is a posterior mean.
+Both are the posterior mean of `f_w(Xᵢ)` when the factual covariance `K_θ(X, X) + Σ` is
+invertible and the data follow the multi-task Gaussian process model: this is
+`gaussianProcess_posteriorMean` with `K = separableKernel B ψ`, whose hypotheses (the model
+`IsGaussianProcessModel` and positive noise standard deviations) make that matrix positive
+definite. -/
 theorem theorem3_posteriorMean (i : Fin n) (w : Bool) :
     ⟪separablePosteriorMean ψ W σ B y w, ψ i⟫
       = gpPosteriorMean W (separableKernel B ψ) σ y (i, w) := by
   exact inner_separablePosteriorMean ψ W σ B y i w
 
 /-- **Theorem 3 (multi-task priors as regularizers).** For the separable kernel
-`K_θ = B k` with `B ≻ 0` and positive noise standard deviations, the posterior mean
-`(f̂₀, f̂₀ + T̂)` minimizes the objective (8),
+`K_θ = B k` with `B ≻ 0` and positive noise standard deviations, write
+`f̂_w = separablePosteriorMean ψ W σ B y w` and `T̂ = f̂₁ - f̂₀`. In the coordinates `(f₀, T)`
+(baseline, treatment effect) of the objective (8),
 `∑ᵢ σ_{Wᵢ}⁻² (Yᵢ - f₀(Xᵢ) - Wᵢ T(Xᵢ))² + ‖T‖² / v_T + ‖f₀ - γ T‖² / v_m`,
-over all `f₀, T` in the feature space of `k`. -/
+the pair `(f̂₀, T̂)` minimizes it over all pairs of vectors of the feature space of `k`. The
+corresponding pair of fitted potential-outcome functions is `(f̂₀, f̂₁) = (f̂₀, f̂₀ + T̂)`.
+The penalties are squared norms of feature vectors; they are the RKHS norms of the paper when
+`ψ` is the canonical feature map of `k` into its RKHS. -/
 theorem theorem3_multiTaskRegularizer (hB : B.PosDef) (hσ : ∀ w, 0 < σ w) (f0 T : H) :
     multiTaskObjective ψ W σ B y (separablePosteriorMean ψ W σ B y false)
         (separablePosteriorMean ψ W σ B y true - separablePosteriorMean ψ W σ B y false)
       ≤ multiTaskObjective ψ W σ B y f0 T := by
   exact multiTaskObjective_separablePosteriorMean_le ψ W σ y hB hσ f0 T
 
-/-- **Theorem 3, uniqueness.** The posterior mean is the only minimizer of the objective (8). -/
+/-- **Theorem 3, uniqueness.** In the coordinates `(f₀, T)`, the pair `(f̂₀, T̂)` of
+`theorem3_multiTaskRegularizer` is the only minimizer of the objective (8). -/
 theorem theorem3_unique (hB : B.PosDef) (hσ : ∀ w, 0 < σ w) (f0 T : H)
     (hle : multiTaskObjective ψ W σ B y f0 T
       ≤ multiTaskObjective ψ W σ B y (separablePosteriorMean ψ W σ B y false)
@@ -176,7 +195,11 @@ end Regularizer
 
 `Φ (i, w)` is the representation `Φ_θ(Xᵢ) u_w` of the latent value `f_w(Xᵢ)` in a real inner
 product space `H`, so that the kernel matrix is `Matrix.gram ℝ Φ`. Any feature space may be
-used, in particular the vvRKHS of `K_θ` with its canonical feature map. -/
+used. The norms in the statements are norms of feature vectors. For the canonical feature map of
+`K_θ` into its vvRKHS they are RKHS norms. In a general Hilbert feature space the RKHS norm of
+a function is the smallest norm of a vector representing it, so a function of RKHS norm at
+most `B` is represented by some `β` with `‖β‖ ≤ B`, while a particular representing vector can
+have a larger norm. These identifications are not formalized. -/
 
 section FeatureSpace
 variable {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -204,9 +227,12 @@ theorem theorem4_condVar {f ε : Fin n → Bool → Ω → ℝ}
           dataSigmaAlgebra W (potentialOutcome f ε)]) ω| := by
   exact kernelMeanMatching_le_sum_condVar Φ W σ h hσ
 
-/-- The infimum defining the kernel mean matching discrepancy is attained: it equals the
-posterior variance of the functional represented by the arm's mean counterfactual
-representation. -/
+/-- The infimum defining the kernel mean matching discrepancy equals the posterior variance of the
+functional represented by the arm's mean counterfactual representation. This statement gives
+the value of the infimum only. That the infimum is attained, at the Gaussian process
+regression weights, is the supporting lemma `CMGP.IsRidgeGram.ridgeMin_eq_ridgeObjective` of
+the library (`CMGP/Ridge.lean`), which the proof uses and which is not among the compared
+statements. -/
 theorem kernelMeanMatching_eq_posteriorVariance (hσ : ∀ w, 0 < σ w) (w : Bool) :
     kernelMeanMatching Φ W σ w = featurePosteriorVariance Φ W σ (armMeanEmbedding Φ W w) := by
   exact kernelMeanMatching_eq Φ W σ hσ w
@@ -220,8 +246,9 @@ theorem gaussianProcess_effectVariance {f ε : Fin n → Bool → Ω → ℝ}
       =ᵐ[P] fun _ => featurePosteriorVariance Φ W σ (Φ (i, true) - Φ (i, false)) := by
   exact condVar_ite_ae_eq Φ W h hσ i
 
-/-- **Theorem 5, pointwise form.** The true potential-outcomes function is represented by
-`β` with `‖β‖ ≤ B`, i.e. `‖f‖_{H_{K_θ}} ≤ B`; the prior need not be correct. The factual outcomes
+/-- **Theorem 5, pointwise form.** The true potential-outcomes function is represented by a
+feature vector `β` with `‖β‖ ≤ B`; for the canonical feature map this is `‖f‖_{H_{K_θ}} ≤ B`.
+The prior need not be correct. The factual outcomes
 are `Yⱼ = ⟪β, Φ (j, W j)⟫ + εⱼ` with independent, centred, square-integrable noise of variance at
 most `σ²_{Wⱼ}` (Gaussianity is not needed). Then for the linear functional represented by any
 `g`, the mean squared error of its posterior mean is at most `max(1, B²)` times its posterior
@@ -234,8 +261,9 @@ theorem theorem5_pointwise [IsProbabilityMeasure P] (hσ : ∀ w, 0 < σ w) (β 
       ≤ max 1 (B ^ 2) * featurePosteriorVariance Φ W σ g := by
   exact integral_sq_featurePosteriorMean_sub_le Φ W σ hσ β hβ ε hindep hε hε0 hεvar g
 
-/-- **Theorem 5, second bound.** Under the hypotheses of `theorem5_pointwise` and equal noise
-standard deviations in the two arms, the expected in-sample PEHE is at most
+/-- **Theorem 5, second bound.** Under the hypotheses of `theorem5_pointwise` (independent,
+centred noise with variances at most the model's) and equal model noise standard deviations
+in the two arms, the expected in-sample PEHE is at most
 `2 max(1, B²) / n` times `‖Var_θ[Y^(1-W) | D]‖₁`. -/
 theorem theorem5_inSample [IsProbabilityMeasure P] (hσ : ∀ w, 0 < σ w)
     (hσeq : σ true = σ false) (β : H) (B : ℝ) (hβ : ‖β‖ ≤ B) (ε : Fin n → Ω → ℝ)
@@ -277,14 +305,18 @@ theorem theorem5_population {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerP
 
 /-- **Theorem 6 (risk-based empirical Bayes certifies the in-sample PEHE).** Let `Θ` be a finite
 set of hyper-parameters, each with its own feature space `H θ`, representation `Φ θ` and noise
-standard deviations `σ θ`, equal in the two arms. Suppose the true latent values `fstar i w`
-are represented in every feature space by some `β θ` with `‖β θ‖ ≤ B θ`, and the noise
-variables are independent and sub-Gaussian with variance proxies at most `σ²_{Wⱼ}` for every
-`θ`. Then with probability at least `1 - δ`, simultaneously for all `θ`, the in-sample PEHE is
+standard deviations `σ θ`, equal in the two arms. Suppose every candidate represents the same
+truth: the true latent values `fstar i w` are represented in the feature space of every `θ` by
+some feature vector `β θ` with `‖β θ‖ ≤ B θ`. Suppose the noise variables are independent and
+sub-Gaussian, and that the model noise variance `σ²_{θ,Wⱼ}` of every candidate is at least the
+variance proxy of `εⱼ`. Then with probability at least `1 - δ`, simultaneously for all `θ`, the in-sample PEHE is
 at most `2 (B_θ² + 2 log(2 n |Θ| / δ)) / n` times `‖Var_θ[Y^(1-W) | D]‖₁`, which in turn is at
-most the same multiple of the objective of Theorem 2. Since the event does not depend on `θ`,
+most the same multiple of the objective of Theorem 2 (factual squared error plus
+counterfactual variance, `gpEmpiricalBayesObjective`). Since the event does not depend on `θ`,
 the bound holds at any hyper-parameter selected from the data, in particular at a minimizer of
-the objective. -/
+that objective. It says nothing about the leave-one-out objective that Algorithm 1 of the
+paper minimizes. This statement is not in the paper; it was developed during the
+formalization. -/
 theorem theorem6_selectionGuarantee {n : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] {Θ : Type*} [Fintype Θ] {H : Θ → Type*}
     [∀ θ, NormedAddCommGroup (H θ)] [∀ θ, InnerProductSpace ℝ (H θ)]
@@ -309,9 +341,12 @@ theorem theorem6_selectionGuarantee {n : ℕ} {Ω : Type*} {mΩ : MeasurableSpac
 
 /-- **Theorem 6 at the risk-based empirical Bayes choice.** Under the hypotheses of
 `theorem6_selectionGuarantee` with a common norm bound `B`, with probability at least `1 - δ`
-every hyper-parameter `θ̂` that minimizes the objective of Theorem 2 on the observed data has
-in-sample PEHE at most `2 (B² + 2 log(2 n |Θ| / δ)) / n` times the minimum of the objective:
-among the bounds certified for the candidates, the selected one is the smallest. -/
+every hyper-parameter `θ̂` that minimizes the theoretical criterion of Theorem 2 (factual
+squared error plus counterfactual variance, `gpEmpiricalBayesObjective`) on the observed data
+has in-sample PEHE at most `2 (B² + 2 log(2 n |Θ| / δ)) / n` times the minimum of that
+criterion: among the bounds certified for the candidates, the selected one is the smallest.
+The guarantee is for minimizers of this criterion, not of the leave-one-out objective used by
+Algorithm 1 of the paper. -/
 theorem theorem6_minimizer {n : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] {Θ : Type*} [Fintype Θ] {H : Θ → Type*}
     [∀ θ, NormedAddCommGroup (H θ)] [∀ θ, InnerProductSpace ℝ (H θ)]

@@ -6,30 +6,43 @@ project:
   description: >-
     Lean 4 formalization of Theorems 2 to 5 of the December 2026 revision of Alaa and van der
     Schaar, "Bayesian Inference of Individualized Treatment Effects using Multi-task Gaussian
-    Processes" (NIPS 2017), and of a guarantee for the selected hyper-parameter that combines
-    them and is first presented here (Theorem 6). The paper selects the hyper-parameters of a
-    multi-task Gaussian process prior on the two potential-outcome functions by minimizing the
-    squared error on the factual outcomes plus the total posterior variance of the counterfactual
-    outcomes. Theorem 2 shows that this objective is n times the Bayesian PEHE risk of the
-    posterior mean (PEHE: precision in estimating heterogeneous effects). Theorem 3 shows that,
-    for a separable kernel B k, the posterior mean is the unique minimizer of a penalized least
-    squares problem that penalizes the treatment effect T = f_1 - f_0 and a shared component
-    f_0 - gamma T in the RKHS of k. Theorem 4 bounds the counterfactual variance term from
-    below by ridge-penalized kernel mean matching discrepancies between the treated and control
-    groups. Theorem 5 is frequentist: if the true function has RKHS norm at most B and the noise
-    variances are at most the model's, the mean squared error of the estimated effect is at most
-    max(1, B^2) times its posterior variance, and the expected in-sample PEHE is at most
-    2 max(1, B^2) / n times the counterfactual variance term. Theorem 6 turns this into a
-    statement about selection: over a finite hyper-parameter set and sub-Gaussian noise, with
-    probability at least 1 - delta the in-sample PEHE is at most
-    2 (B_theta^2 + 2 log(2 n |Theta| / delta)) / n times the counterfactual variance term, hence
-    at most that multiple of the objective, simultaneously for all hyper-parameters, and so at
-    the hyper-parameter chosen by minimizing the objective. Theorems 3 to 6 are stated in a
-    feature space of the kernel instead of an RKHS of functions, and the statements are adapted
-    in other ways listed under fidelity. According to the manuscript, its Theorems 3 to 5 were
-    derived with an AI model and revised by the authors; Theorem 6 and all Lean statements and
-    proofs were written by an AI agent and machine-checked; see automation and review.
-    Licence: Apache-2.0.
+    Processes" (NIPS 2017), and of a guarantee, called Theorem 6 here, that combines them.
+    Theorem 6 is not in the paper: it was developed during this formalization, no literature
+    search was made for it, and its novelty is unknown. Setting: each subject has two potential
+    outcomes f_w(X_i) plus noise, one of which is observed, and a multi-task Gaussian process
+    prior is placed on (f_0, f_1). Theorem 2 gives a theoretical criterion for the
+    hyper-parameters: the squared error on the factual outcomes plus the total posterior
+    variance of the counterfactual outcomes is n times the Bayesian PEHE risk of the posterior
+    mean (PEHE: precision in estimating heterogeneous effects), so minimizing one minimizes the
+    other. The algorithm of the paper minimizes a leave-one-out objective instead, which is not
+    formalized. Theorem 3: for a separable kernel B k with B positive definite, and with T the
+    treatment effect f_1 - f_0, the pair (posterior mean of f_0, posterior mean of T) is the
+    unique minimizer, in the coordinates (f_0, T), of a penalized least squares problem that
+    penalizes T and a shared component f_0 - gamma T. Theorem 4 bounds the counterfactual
+    variance term from below by ridge-penalized kernel mean matching discrepancies between the
+    treated and control groups. Theorem 5 is frequentist. Assume that the true function is
+    represented by a feature vector of norm at most B, and that the factual noise variables are
+    independent and centred with variances at most the model's noise variances. Then the mean
+    squared error of the estimated effect is at most max(1, B^2) times its posterior variance.
+    If in addition the model's noise standard deviations are equal in the two arms, the
+    expected in-sample PEHE is at most 2 max(1, B^2) / n times the counterfactual variance
+    term. Theorem 6: let the hyper-parameter set be finite, and assume that every candidate
+    represents the same true latent values by a feature vector of norm at most B_theta, that
+    every candidate has equal model noise standard deviations in the two arms, and that the
+    noise variables are independent and sub-Gaussian with variance proxies at most the model
+    noise variances of every candidate. Then with probability at least 1 - delta the in-sample
+    PEHE is at most 2 (B_theta^2 + 2 log(2 n |Theta| / delta)) / n times the counterfactual
+    variance term, hence at most that multiple of the criterion of Theorem 2, simultaneously
+    for all candidates; with a common norm bound this holds at every minimizer of that
+    criterion with the minimum of the criterion on the right. The guarantee is for minimizers
+    of the criterion of Theorem 2 and does not cover the leave-one-out objective of the paper's
+    algorithm. Theorems 3 to 6 are stated in a feature space of the kernel: norm bounds and
+    penalties are norms of feature vectors, which are RKHS norms for the canonical feature map
+    of the kernel, and the smallest norm of a representing vector in a general Hilbert feature
+    space. Other adaptations are listed under fidelity. According to the manuscript, its
+    Theorems 3 to 5 were derived with an AI model and revised by the authors; Theorem 6 and all
+    Lean statements and proofs were written by an AI agent and machine-checked; see automation
+    and review. Licence: Apache-2.0.
   authors:
     - "Ahmed Alaa"
   license: "Apache-2.0"
@@ -54,8 +67,9 @@ sources:
       statements formalized are reproduced in README.md. The manuscript states that the results
       of its Section 4 (Theorems 3 to 5) were derived using Claude Opus 5.5 (Anthropic) and
       revised by the authors. Theorem 6 of this formalization is not in that manuscript: it was
-      formulated and proved during the formalization, and docs/selection_guarantee.tex gives it
-      in the paper's notation.
+      developed during the formalization, and docs/selection_guarantee.tex gives it in the
+      paper's notation. No literature search was made for Theorem 6; its novelty is unknown and
+      no priority is claimed.
     license: "unknown"
     author_endorsement: "participated"
   - title: "Gaussian Processes for Machine Learning"
@@ -84,19 +98,24 @@ status:
     in the manuscript. Theorem 2: arbitrary posterior law, almost sure conditional-expectation
     form in the Bayesian model, and closed form for the multi-task Gaussian process model, with
     the Gaussian process regression equations and an existence statement for the model.
-    Theorem 3: minimality and uniqueness of the posterior mean for objective (8), in a feature
-    space of the scalar kernel. Theorem 4: the lower bound in closed form and for conditional
+    Theorem 3: minimality and uniqueness for objective (8), in its coordinates (baseline f_0,
+    treatment effect T), of the pair built from the posterior-mean formulas, in a feature space
+    of the scalar kernel, together with an algebraic identity between two forms of the
+    posterior-mean formula. Theorem 4: the lower bound in closed form and for conditional
     variances in the model, with an explicit definition of the discrepancy. Theorem 5: the
     pointwise inequality, the PEHE bound for a test-feature measure and the in-sample bound.
     Theorem 6: the simultaneous high-probability bound and its consequence at a minimizer of
-    the objective. Not formalized: Theorem 1 (representer theorem); the construction of the
+    the criterion of Theorem 2. Not formalized: Theorem 1 (representer theorem); the construction of the
     vector-valued RKHS of a kernel and the identification of its elements and norm with a
     feature space; the interpretive remarks after Theorems 3 to 5, including the claims about
     regularization-induced confounding and the result the manuscript cites as Theorem B.4; the
     leave-one-out objective (11) and Algorithm 1; the linear-coregionalization kernel (9); all
-    experiments. Theorem 6 concerns the objective of Theorem 2, not the leave-one-out
-    objective used in the paper's algorithm, requires a finite hyper-parameter set and equal
-    noise standard deviations in the two arms, and bounds the in-sample PEHE only. No regular
+    experiments. Theorem 6 concerns the criterion of Theorem 2, not the leave-one-out
+    objective used in the paper's algorithm, requires a finite hyper-parameter set, the same
+    truth represented by every candidate, model noise variances that dominate the noise
+    variance proxies, and equal model noise standard deviations in the two arms, and bounds the
+    in-sample PEHE only. Theorem 6 was developed during the formalization and its novelty is
+    unknown. No regular
     conditional distribution is constructed, so the arbitrary-posterior statements of
     Theorem 2 and the conditional-expectation statements are not linked by a formal
     disintegration theorem.
@@ -150,7 +169,8 @@ automation:
     AI-written statements and proofs, checked mechanically. The choice of formal statements,
     including the feature-space formulation, the definition of the kernel mean matching
     discrepancy, the generalizations and the adaptations listed under fidelity, was made by the
-    agent. Theorem 6 was formulated and proved by the agent; it has not been refereed.
+    agent. Theorem 6 was formulated and proved by the agent during the formalization; it has not
+    been refereed, no literature search was made for it, and its novelty is unknown.
 
 fidelity:
   divergences: >-
@@ -160,6 +180,14 @@ fidelity:
     given the data is an arbitrary probability measure, and the identity
     E[Y_i^(1-W_i) | D] = E[f_{1-W_i}(X_i) | D], which the paper derives from zero-mean noise
     independent of the data and of f, is a hypothesis; theorem2_condExp derives it inside the
+    model. These two statements do not assume that the latent values are integrable. Their
+    posterior means are Mathlib integrals, which return zero for a function that is not
+    integrable. For a non-integrable latent value, posteriorMean, the mean-equality hypothesis
+    and the conclusion therefore refer to that conventional value and not to an ordinary
+    posterior mean; for instance a counterfactual outcome that is identically zero satisfies
+    the hypothesis whenever the corresponding latent value is not integrable. The two
+    statements are about ordinary posterior means exactly when the latent values are
+    integrable, which is a hypothesis of theorem2_condExp and holds in the Gaussian process
     model. (3) These three statements are more general than the paper: the prior on f is
     arbitrary and no Gaussianity is assumed. (4) The claim about the minimizer is an equivalence
     between minimizing the risk and minimizing the objective over an arbitrary hyper-parameter
@@ -171,21 +199,41 @@ fidelity:
     assumed. (7) The 1-norm is a sum of absolute values, the factor 1/n is explicit, and n = 0
     is allowed.
     Theorems 3 to 6. (8) No RKHS of functions is constructed. A feature space is any real inner
-    product space H with feature vectors; a function of the RKHS is a vector v, its value at a
-    point is the inner product of v with the feature vector of the point, and its RKHS norm is
-    the norm of v. The kernel matrix at the data is the Gram matrix of the feature vectors. The
-    canonical feature map of a kernel into its RKHS is the intended instance, but neither the
-    existence of the RKHS nor this identification is formalized, and Mathlib's RKHS class is
-    not used. H need not be complete, and in Theorem 3 the minimum is over all of H. (9) In
+    product space H with feature vectors; a function is represented by a vector v, and its
+    value at a point is the inner product of v with the feature vector of the point. Every norm
+    bound and penalty in the formal statements is on the norm of a feature vector. This is the
+    RKHS norm of the represented function when the feature map is the canonical one into the
+    RKHS of the kernel. In a general Hilbert feature space the RKHS norm is the smallest norm
+    of a representing vector, so a function of RKHS norm at most B has some representing
+    vector of norm at most B, but a feature space with redundant directions also contains
+    representing vectors of larger norm, and the bound B of Theorems 5 and 6 and the penalties
+    of Theorem 3 refer to the vector actually used. The kernel matrix at the data is the Gram
+    matrix of the feature vectors. Neither the existence of the RKHS nor these identifications
+    are formalized, and Mathlib's RKHS class is not used. H need not be complete, and in
+    Theorem 3 the minimum is over all of H. (9) In
     Theorems 4 to 6, Phi(i, w) stands for the representation of f_w(X_i); two subjects with
     equal features are not forced to share representations. (10) Theorem 3: B is a positive
     definite matrix indexed by Bool; v_T, gamma and v_m are defined by their formulas in the
-    entries of B; the result is split into the representation of the posterior mean,
-    minimality, and uniqueness, the last of which the paper does not state; the data y are
-    arbitrary real numbers. (11) Theorem 4: the manuscript defers the definition of KMM to an
+    entries of B; the result is split into three statements, and the data y are arbitrary real
+    numbers. Objective (8) has coordinates (f_0, T), baseline and treatment effect. With
+    fhat_w the vector separablePosteriorMean for arm w, minimality and uniqueness are proved
+    for the pair (fhat_0, fhat_1 - fhat_0) in those coordinates; the corresponding pair of
+    fitted potential-outcome functions is (fhat_0, fhat_1). The paper does not state
+    uniqueness. theorem3_posteriorMean is an algebraic identity between two closed-form
+    expressions, with no hypothesis on B or the noise: both use Mathlib's matrix inverse, which
+    is zero for a singular matrix, and for a singular factual covariance (for example two
+    subjects of one arm with identical features and zero noise) both sides are zero and are not
+    the conditional mean. The expressions are the posterior mean when the factual covariance is
+    invertible and the data follow the Gaussian process model; gaussianProcess_posteriorMean
+    proves this under positive noise standard deviations, and the minimality and uniqueness
+    statements assume positive noise standard deviations and positive definite B. (11) Theorem 4: the manuscript defers the definition of KMM to an
     appendix that the supplied manuscript does not contain. Here KMM(P_w, P_{1-w}) is the
     infimum over real weights a_j on all n units of
     || mean over arm w of Phi(i, 1-w) - sum_j a_j Phi(j, W_j) ||^2 + sum_j sigma_{W_j}^2 a_j^2.
+    kernelMeanMatching_eq_posteriorVariance gives the value of this infimum and does not assert
+    that it is attained; attainment at the ridge weights is proved by the supporting lemma
+    CMGP.IsRidgeGram.ridgeMin_eq_ridgeObjective, which is in the library and not in the
+    Comparator selection.
     With weights restricted to the opposite arm the inequality is false in general (found
     numerically; not formalized). An empty arm contributes zero. (12) Theorem 5: the noise is
     not assumed Gaussian, only independent, centred and square-integrable with variances at
@@ -195,14 +243,24 @@ fidelity:
     under the hypothesis that the posterior variance of the effect is integrable; integrability
     of the squared error for the product measure is part of the conclusion. P(X = x) dx is an
     arbitrary such measure. The in-sample bound has the closed-form posterior counterfactual
-    variances on the right. Both bounds are for fixed features and assignments, as in the
-    paper. (13) Theorem 6 is not in the manuscript. Its noise hypothesis is sub-Gaussianity
-    with variance proxy at most sigma_{W_j}^2 for every hyper-parameter, which centred Gaussian
-    noise satisfies; the true latent values must be represented in the feature space of every
-    hyper-parameter. For n = 0 the right-hand sides are zero by Lean's division convention.
-    (14) Mathlib's integrals, conditional expectations, infima and matrix inverses are total;
-    the hypotheses of each statement make the quantities in it meaningful, and the infimum in
-    KMM is over a set bounded below by zero.
+    variances on the right, and needs equal model noise standard deviations in the two arms;
+    without that hypothesis it can fail. Both bounds are for fixed features and assignments, as
+    in the paper. (13) Theorem 6 is not in the manuscript; it was developed during the
+    formalization and its novelty is unknown. Its noise hypothesis is independence and
+    sub-Gaussianity with variance proxy at most the model noise variance sigma_{theta,W_j}^2
+    of every candidate, which centred Gaussian noise of no larger variance satisfies; the same
+    true latent values must be represented in the feature space of every candidate; and every
+    candidate must have equal model noise standard deviations in the two arms. The objective
+    in it is the closed form of the criterion of Theorem 2, and theorem6_minimizer is about
+    minimizers of that criterion over the finite set, not about the leave-one-out objective of
+    Algorithm 1. For n = 0 the right-hand sides are zero by Lean's division convention.
+    (14) Mathlib's integrals, conditional expectations, infima and matrix inverses are total
+    functions with conventional values (zero for a non-integrable integrand and for the inverse
+    of a singular matrix). The hypotheses make the quantities meaningful in all statements
+    except three, which hold with the conventional values as well: the two arbitrary-posterior
+    statements of Theorem 2, as described in (2), and theorem3_posteriorMean, as described in
+    (10). In the statements with positive noise standard deviations the factual covariance is
+    positive definite. The infimum in KMM is over a set bounded below by zero.
 
 review:
   status: "unchecked"
@@ -210,17 +268,22 @@ review:
   notes: >-
     No human review of the Lean statements or proofs had been carried out when this snapshot was
     prepared; the maintainer should read Challenge.lean against the manuscript and update this
-    field before submitting. An earlier snapshot containing only the Theorem 2 statements was
-    submitted to Palomar and declined on research interest on 13 December 2026; this snapshot
-    adds Theorems 3 to 6. Machine checks on 13 December 2026 with Lean v4.35.0-rc2 and the
-    pinned Mathlib revision: lake build succeeded; all twenty advertised theorems depend only on
-    propext, Classical.choice and Quot.sound; lake comparator, in its bubblewrap sandbox with
-    the con-ron and nanoda kernels and Lean's kernel, accepted the solution. Details are in
-    SCOPE-AUDIT.md. Before formalization, the agent
-    compared both sides of Theorems 3 to 5 numerically on random instances and simulated
-    Theorem 6; these are sanity checks, not proofs, and are also recorded there. The
-    documentation build, GitHub CI and Palomar's own verification and editorial review have not
-    been run on this snapshot.
+    field. History: a snapshot containing only the Theorem 2 statements was declined by Palomar
+    on research interest on 13 December 2026. The package with Theorems 3 to 6 (commit
+    37eff7ec8858dc4b261ff7a840bbb5be68e4c984) passed Palomar's mechanical verification, and its
+    editorial review requested changes to the public abstract and to the account of the
+    statements. This snapshot makes those changes in the documentation: the abstract, README,
+    this file, SCOPE-AUDIT.md and the docstrings in the Lean files. No definition, statement or
+    proof was changed; the elaborated definitions and the types of the twenty advertised
+    theorems were compared with those of the verified commit and are identical. Machine checks
+    of this snapshot on 13 December 2026 with Lean v4.35.0-rc2 and the pinned Mathlib revision:
+    lake build succeeded; all twenty advertised theorems depend only on propext,
+    Classical.choice and Quot.sound; lake comparator, in its bubblewrap sandbox with the
+    con-ron and nanoda kernels and Lean's kernel, accepted the solution. Details are in
+    SCOPE-AUDIT.md. Before formalization, the agent compared both sides of Theorems 3 to 5
+    numerically on random instances and simulated Theorem 6; these are sanity checks, not
+    proofs, and are also recorded there. The documentation build and GitHub CI were not run by
+    the agent.
 
 alignment:
   namespace: "CMGP"
@@ -229,12 +292,12 @@ alignment:
       lean: "CMGP.theorem2_bayesianPEHERisk_posteriorMean"
       module: "Solution"
       status: "adapted"
-      note: "For an arbitrary posterior law with square-integrable counterfactual outcomes whose posterior means equal those of the corresponding latent values, the Bayesian PEHE risk of the posterior mean estimator equals 1/n times the factual squared error plus the sum of posterior counterfactual variances."
+      note: "For an arbitrary posterior law with square-integrable counterfactual outcomes whose posterior means equal those of the corresponding latent values, the Bayesian PEHE risk of the posterior mean estimator equals 1/n times the factual squared error plus the sum of posterior counterfactual variances. The latent values are not assumed integrable: posteriorMean is Mathlib's integral, which is zero for a non-integrable latent value, and for such a value the mean-equality hypothesis and the conclusion refer to that conventional value and not to an ordinary posterior mean. With integrable latent values the statement is about ordinary posterior means."
     - source: "Theorem 2, minimizer"
       lean: "CMGP.theorem2_riskBasedEmpiricalBayes"
       module: "Solution"
       status: "adapted"
-      note: "For a family of such posterior laws indexed by a hyper-parameter, a hyper-parameter minimizes the Bayesian PEHE risk of its posterior mean estimator if and only if it minimizes the objective of Theorem 2. Existence of a minimizer is not asserted."
+      note: "For a family of such posterior laws indexed by a hyper-parameter, a hyper-parameter minimizes the Bayesian PEHE risk of its posterior mean estimator if and only if it minimizes the objective of Theorem 2. Existence of a minimizer is not asserted. As in the risk identity, the means are Mathlib integrals and are ordinary posterior means only for integrable latent values."
     - source: "Theorem 2 with the model of equation (2)"
       lean: "CMGP.theorem2_condExp"
       module: "Solution"
@@ -260,21 +323,21 @@ alignment:
       module: "Solution"
       status: "other"
       note: "Non-vacuity: for every positive semidefinite kernel matrix and all noise standard deviations, a probability space carrying the multi-task Gaussian process model exists. Not a statement of the paper."
-    - source: "Theorem 3 (posterior mean as an element of the RKHS)"
+    - source: "Theorem 3 (two forms of the posterior-mean formula)"
       lean: "CMGP.theorem3_posteriorMean"
       module: "Solution"
       status: "other"
-      note: "The vector separablePosteriorMean, a combination of the feature vectors of the data with the Gaussian process coefficients, takes at each X_i the value of the Gaussian process posterior mean for the separable kernel B k. This identifies the object that the next two statements prove to be the minimizer."
+      note: "An algebraic identity between two closed-form expressions, with no hypothesis on B, the noise or the data: the inner product of the vector separablePosteriorMean for arm w with the feature vector of X_i equals gpPosteriorMean for the kernel matrix of B k. Both sides use Mathlib's matrix inverse, which is zero for a singular matrix, so for a singular factual covariance both are zero and are not a conditional mean. They are the posterior mean of f_w(X_i) when the factual covariance is invertible and the data follow the Gaussian process model, which gaussianProcess_posteriorMean proves under positive noise standard deviations. The statement identifies the vectors used in the next two statements."
     - source: "Theorem 3 (multi-task priors as regularizers), equation (8)"
       lean: "CMGP.theorem3_multiTaskRegularizer"
       module: "Solution"
       status: "adapted"
-      note: "For a positive definite 2 x 2 coregionalization matrix B and positive noise standard deviations, the pair (posterior mean of f_0, posterior mean of f_1 minus that of f_0) minimizes objective (8) over all pairs of vectors of a feature space of the scalar kernel k. Functions are feature-space vectors; see fidelity."
+      note: "For a positive definite 2 x 2 coregionalization matrix B and positive noise standard deviations, and with fhat_w the vector separablePosteriorMean for arm w, the pair (fhat_0, fhat_1 - fhat_0) minimizes objective (8), in its coordinates (baseline f_0, treatment effect T), over all pairs of vectors of a feature space of the scalar kernel k. The corresponding fitted potential-outcome functions are (fhat_0, fhat_1). Function values are inner products with feature vectors and the two penalties are squared feature-vector norms, which are RKHS norms for the canonical feature map of k; see fidelity (8) and (10)."
     - source: "Theorem 3, uniqueness of the minimizer"
       lean: "CMGP.theorem3_unique"
       module: "Solution"
       status: "other"
-      note: "Any pair at which objective (8) is no larger than at the posterior mean equals the posterior mean pair. The paper says that the posterior mean solves (8); uniqueness is an addition."
+      note: "Any pair (f_0, T) at which objective (8) is no larger than at (fhat_0, fhat_1 - fhat_0) equals that pair. The paper says that the posterior mean solves (8); uniqueness is an addition."
     - source: "Theorem 4 (counterfactual variance regularization as a representation balancing criterion)"
       lean: "CMGP.theorem4_kernelMeanMatching"
       module: "Solution"
@@ -285,11 +348,11 @@ alignment:
       module: "Solution"
       status: "adapted"
       note: "The same inequality for the conditional variances of the counterfactual outcomes given the factual outcomes in the multi-task Gaussian process model, almost surely."
-    - source: "Theorem 4, definition of KMM (attainment of the infimum)"
+    - source: "Theorem 4, definition of KMM (value of the infimum)"
       lean: "CMGP.kernelMeanMatching_eq_posteriorVariance"
       module: "Solution"
       status: "other"
-      note: "The infimum defining KMM equals the posterior variance of the linear functional represented by the mean counterfactual representation of the arm, so the discrepancy is a posterior variance of an arm-average counterfactual. Not stated in the manuscript."
+      note: "The infimum defining KMM equals the posterior variance of the linear functional represented by the mean counterfactual representation of the arm, so the discrepancy is a posterior variance of an arm-average counterfactual. The statement gives the value of the infimum and does not assert that a weight vector attains it. Attainment, at the ridge weights, is proved by the supporting library lemma CMGP.IsRidgeGram.ridgeMin_eq_ridgeObjective, which is used in the proof and is not in the Comparator selection. Not stated in the manuscript."
     - source: "Theorem 5, meaning of Var_theta[T(x) | D]"
       lean: "CMGP.gaussianProcess_effectVariance"
       module: "Solution"
@@ -299,31 +362,31 @@ alignment:
       lean: "CMGP.theorem5_pointwise"
       module: "Solution"
       status: "adapted"
-      note: "For any linear functional represented by g, the mean squared error over the noise of its posterior mean is at most max(1, B^2) times its posterior variance, when the truth is represented by a vector of norm at most B. The noise is independent, centred, square-integrable with variances at most the model's; Gaussianity is not assumed."
+      note: "For any linear functional represented by g, the mean squared error over the noise of its posterior mean is at most max(1, B^2) times its posterior variance, when the truth is represented by a feature vector of norm at most B. The bound B is on the norm of that feature vector, which is the RKHS norm of the truth for the canonical feature map or a minimum-norm representing vector. The factual noise variables are independent, centred and square-integrable with variances at most the model noise variances; Gaussianity is not assumed."
     - source: "Theorem 5, second bound (in-sample PEHE)"
       lean: "CMGP.theorem5_inSample"
       module: "Solution"
       status: "adapted"
-      note: "For equal noise standard deviations in the two arms, the expectation over the noise of the in-sample PEHE is at most 2 max(1, B^2) / n times the 1-norm of the posterior counterfactual variances in closed form."
+      note: "Under the hypotheses of the pointwise form (truth represented by a feature vector of norm at most B; independent, centred, square-integrable noise with variances at most the model's) and equal model noise standard deviations in the two arms, the expectation over the noise of the in-sample PEHE is at most 2 max(1, B^2) / n times the 1-norm of the posterior counterfactual variances in closed form. Without equal noise standard deviations the bound can fail."
     - source: "Theorem 5, first bound (PEHE)"
       lean: "CMGP.theorem5_population"
       module: "Solution"
       status: "adapted"
       note: "For a feature map on a measurable feature space with measurable evaluations and a test-feature measure mu_X for which the posterior variance of the effect is integrable, the squared error is integrable for the product of mu_X and the noise law, and the expectation over the noise of the integral over x of the squared error of the estimated effect is at most max(1, B^2) times the integral of the posterior variance of the effect."
-    - source: "Not in the cited manuscript: Theorem 6 (guarantee for the selected hyper-parameter), first presented with this formalization"
+    - source: "Not in the cited manuscript: Theorem 6 (guarantee for the criterion of Theorem 2), developed during this formalization; novelty unknown"
       lean: "CMGP.theorem6_selectionGuarantee"
       module: "Solution"
       status: "other"
-      note: "For a finite hyper-parameter set, a truth represented in every feature space with norm at most B_theta, equal noise standard deviations in the two arms and independent sub-Gaussian noise with variance proxies at most the model's, with probability at least 1 - delta the in-sample PEHE is at most 2 (B_theta^2 + 2 log(2 n |Theta| / delta)) / n times the 1-norm of the posterior counterfactual variances, which is at most the same multiple of the objective of Theorem 2, simultaneously for all hyper-parameters."
-    - source: "Not in the cited manuscript: Theorem 6 at the minimizer of the objective of Theorem 2"
+      note: "For a finite hyper-parameter set, under three hypotheses: every candidate represents the same true latent values in its feature space by a feature vector of norm at most B_theta; every candidate has equal model noise standard deviations in the two arms; the noise variables are independent and sub-Gaussian with variance proxies at most the model noise variances of every candidate. Then with probability at least 1 - delta the in-sample PEHE is at most 2 (B_theta^2 + 2 log(2 n |Theta| / delta)) / n times the 1-norm of the posterior counterfactual variances, which is at most the same multiple of the closed form of the criterion of Theorem 2 (factual squared error plus counterfactual variance), simultaneously for all hyper-parameters. No literature search was made for this result."
+    - source: "Not in the cited manuscript: Theorem 6 at a minimizer of the criterion of Theorem 2"
       lean: "CMGP.theorem6_minimizer"
       module: "Solution"
       status: "other"
-      note: "With a common norm bound B, with probability at least 1 - delta every hyper-parameter minimizing the objective of Theorem 2 on the observed data has in-sample PEHE at most 2 (B^2 + 2 log(2 n |Theta| / delta)) / n times the value of the objective at every hyper-parameter, hence times its minimum."
+      note: "Under the hypotheses of theorem6_selectionGuarantee with a common norm bound B, with probability at least 1 - delta every hyper-parameter minimizing the criterion of Theorem 2 (gpEmpiricalBayesObjective, factual squared error plus counterfactual variance) over the finite set on the observed data has in-sample PEHE at most 2 (B^2 + 2 log(2 n |Theta| / delta)) / n times the value of that criterion at every hyper-parameter, hence times its minimum. The statement is about minimizers of this criterion; it does not apply to the leave-one-out objective minimized by Algorithm 1 of the paper."
     - source: "Theorem 5 and Theorem 6 (Gaussian noise)"
       lean: "CMGP.gaussianNoise_hasSubgaussianMGF"
       module: "Solution"
       status: "other"
-      note: "A centred real Gaussian variable with variance v is sub-Gaussian with variance proxy v, so the Gaussian noise of equation (2) satisfies the noise hypothesis of theorem6_selectionGuarantee."
+      note: "A centred real Gaussian variable with variance v is sub-Gaussian with variance proxy v, so Gaussian noise as in equation (2) satisfies the noise hypothesis of theorem6_selectionGuarantee when its variance is at most the model noise variance of every candidate."
 
 acknowledgements: "Lean, Mathlib, PalomarTemplate, and Anthropic's Claude."

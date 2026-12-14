@@ -12,8 +12,8 @@ public section
 /-!
 # Theorem 3: the multi-task prior as a regularizer
 
-For the separable kernel `K_θ = B k`, the Gaussian process posterior mean `(f̂₀, f̂₀ + T̂)`
-minimizes the objective (8). The proof verifies the first-order conditions directly: with
+For the separable kernel `K_θ = B k`, with `f̂₀, f̂₁` the Gaussian process posterior means and
+`T̂ = f̂₁ - f̂₀`, the pair `(f̂₀, T̂)` minimizes the objective (8) in its coordinates `(f₀, T)`. The proof verifies the first-order conditions directly: with
 `c = (K_θ(X, X) + Σ)⁻¹ y`, the residuals of the posterior mean are `σᵢ² cᵢ`, and
 `T̂ = v_T (γ P₀ + P₁)`, `f̂₀ - γ T̂ = v_m P₀` for `P₀ = ∑ᵢ cᵢ ψᵢ` and `P₁ = ∑ᵢ Wᵢ cᵢ ψᵢ`.
 -/
@@ -272,7 +272,7 @@ theorem multiTaskObjective_eq_add (hB : B.PosDef) (hσ : ∀ w, 0 < σ w) (f0 T 
   field_simp
   ring
 
-/-- **Theorem 3.** The posterior mean minimizes the objective (8). -/
+/-- **Theorem 3.** The pair `(f̂₀, T̂)`, with `T̂ = f̂₁ - f̂₀`, minimizes the objective (8). -/
 theorem multiTaskObjective_separablePosteriorMean_le (hB : B.PosDef) (hσ : ∀ w, 0 < σ w)
     (f0 T : H) :
     multiTaskObjective ψ W σ B y (separablePosteriorMean ψ W σ B y false)
@@ -286,7 +286,7 @@ theorem multiTaskObjective_separablePosteriorMean_le (hB : B.PosDef) (hσ : ∀ 
   · exact mul_nonneg (by positivity) (sq_nonneg _)
   · exact mul_nonneg (by positivity) (sq_nonneg _)
 
-/-- **Theorem 3, uniqueness.** The posterior mean is the only minimizer of the objective (8). -/
+/-- **Theorem 3, uniqueness.** The pair `(f̂₀, T̂)` is the only minimizer of the objective (8). -/
 theorem eq_separablePosteriorMean_of_multiTaskObjective_le (hB : B.PosDef) (hσ : ∀ w, 0 < σ w)
     (f0 T : H)
     (hle : multiTaskObjective ψ W σ B y f0 T
