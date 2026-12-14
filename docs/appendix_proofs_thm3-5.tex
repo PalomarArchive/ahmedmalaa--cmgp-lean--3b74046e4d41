@@ -1,0 +1,217 @@
+% ---------------------------------------------------------------------------
+% Appendices B--D: proofs of Theorems 3, 4 and 5.
+% Fragment to \input after Appendix A. Requires amsmath and amssymb only.
+% \fnormbound is the RKHS-norm bound of Theorem 5 (written B in the main text,
+% where it clashes with the coregionalization matrix B of Theorem 3).
+% ---------------------------------------------------------------------------
+\providecommand{\fnormbound}{B}
+
+\section*{Notation for Appendices B--D}
+
+Throughout, $\theta$ is fixed, $\mathcal{H} := \mathcal{H}_{K_\theta}$ with inner product
+$\langle\cdot,\cdot\rangle$ and norm $\|\cdot\|$, and $u_0, u_1$ is the standard basis of
+$\mathbb{R}^2$, so that $\mathbf{e} = u_1 - u_0$. We write
+$\Phi_\theta(x)\,c := K_\theta(\cdot, x)\,c \in \mathcal{H}$ for $c \in \mathbb{R}^2$; this is the
+canonical feature map of $K_\theta$, and for a finite-dimensional feature map as in Section~3 all
+norms below are the corresponding Euclidean norms. The reproducing property reads
+$\langle \mathbf{f}, \Phi_\theta(x) c\rangle = c^T \mathbf{f}(x)$ for $\mathbf{f} \in \mathcal{H}$.
+The \emph{factual representers} are $h_j := \Phi_\theta(X_j)\,u_{W_j}$, $j = 1, \ldots, n$, with
+Gram matrix $G := (\langle h_i, h_j\rangle)_{i,j} = ([K_\theta(X_i, X_j)]_{W_i W_j})_{i,j}$.
+Let $\Sigma := \mathrm{diag}(\sigma^2_{W_1}, \ldots, \sigma^2_{W_n}) \succ 0$ and
+$\mathbf{Y} := \mathbf{Y}^{(\mathbf{W})}$. For $g \in \mathcal{H}$ let
+$k_g := (\langle g, h_j\rangle)_{j} \in \mathbb{R}^n$ and define
+\begin{equation}
+q_\theta(g) \;:=\; \min_{a \in \mathbb{R}^n}\;
+\Big\| g - \sum_{j=1}^n a_j h_j \Big\|^2 + \sum_{j=1}^n \sigma^2_{W_j} a_j^2
+\;=\; \|g\|^2 - k_g^T (G + \Sigma)^{-1} k_g ,
+\label{eq:q}
+\end{equation}
+where the minimum is attained uniquely at $a_g := (G + \Sigma)^{-1} k_g$, since the objective
+equals $\|g\|^2 - 2 a^T k_g + a^T (G + \Sigma)\, a$. As $k_g$ is linear in $g$, $q_\theta$ is a
+non-negative quadratic form on $\mathcal{H}$.
+
+\textbf{Lemma 1 (posterior moments).} \emph{Under the prior $\mathbf{f} \sim \mathcal{GP}(0, K_\theta)$
+and the model (2), for every $x \in \mathcal{X}$ and $c \in \mathbb{R}^2$, with
+$g = \Phi_\theta(x)\,c$,}
+\[
+\mathbb{E}_\theta[\, c^T \mathbf{f}(x) \mid \mathcal{D}\,] = a_g^T \mathbf{Y},
+\qquad
+\mathrm{Var}_\theta[\, c^T \mathbf{f}(x) \mid \mathcal{D}\,] = q_\theta(g).
+\]
+
+\emph{Proof.} Given $(\mathbf{X}, \mathbf{W})$, the vector $(c^T \mathbf{f}(x), \mathbf{Y})$ is
+centred Gaussian with $\mathrm{Var}(c^T \mathbf{f}(x)) = c^T K_\theta(x, x)\, c = \|g\|^2$,
+$\mathrm{Cov}(c^T \mathbf{f}(x), Y_j) = c^T K_\theta(x, X_j)\, u_{W_j} = \langle g, h_j \rangle$ and
+$\mathrm{Cov}(\mathbf{Y}) = G + \Sigma$. Gaussian conditioning gives the mean
+$k_g^T (G + \Sigma)^{-1} \mathbf{Y}$ and the variance $\|g\|^2 - k_g^T (G + \Sigma)^{-1} k_g$, which
+is $q_\theta(g)$ by \eqref{eq:q}. \hfill $\square$
+
+Taking $c = u_w$ gives the posterior of $f_w(x)$, and $c = \mathbf{e}$ that of $T(x)$.
+
+% ---------------------------------------------------------------------------
+\section*{Appendix B: Proof of Theorem 3}
+
+\emph{Step 1: the posterior mean solves a regularized least-squares problem.} By Lemma 1,
+$\hat{\mathbf{f}}_\theta = \mathbb{E}_\theta[\mathbf{f} \mid \mathcal{D}] = \sum_{j} \alpha_j h_j$
+with $\alpha = (G + \Sigma)^{-1} \mathbf{Y}$. We claim that $\hat{\mathbf{f}}_\theta$ is the unique
+minimizer over $\mathcal{H}$ of
+\begin{equation}
+J(\mathbf{f}) \;:=\; \sum_{i=1}^n \frac{1}{\sigma^2_{W_i}}
+\big( Y_i^{(W_i)} - f_{W_i}(X_i) \big)^2 + \|\mathbf{f}\|^2 .
+\label{eq:J}
+\end{equation}
+Indeed, $J$ is strictly convex and $f_{W_i}(X_i) = \langle \mathbf{f}, h_i \rangle$, so a component
+of $\mathbf{f}$ orthogonal to $\mathrm{span}\{h_j\}$ leaves the first term unchanged and increases
+the second. For $\mathbf{f} = \sum_j \alpha_j h_j$ we have
+$J = (\mathbf{Y} - G\alpha)^T \Sigma^{-1} (\mathbf{Y} - G\alpha) + \alpha^T G \alpha$, whose gradient
+$-2\, G\, [\Sigma^{-1} (\mathbf{Y} - G \alpha) - \alpha]$ vanishes at
+$\alpha = (G + \Sigma)^{-1} \mathbf{Y}$.
+
+\emph{Step 2: the norm of a separable kernel.} For $K_\theta = B\, k$ with $B \succ 0$,
+\begin{equation}
+\mathcal{H} = \{ \mathbf{f} = (f_0, f_1) : f_0, f_1 \in \mathcal{H}_k \},
+\qquad
+\|\mathbf{f}\|^2 = \sum_{w, w' \in \{0, 1\}} [B^{-1}]_{w w'}\,
+\langle f_w, f_{w'} \rangle_{\mathcal{H}_k} .
+\label{eq:sepnorm}
+\end{equation}
+The right-hand side defines a Hilbert space of $\mathbb{R}^2$-valued functions that contains
+$K_\theta(\cdot, x)\, c = (B c)\, k(\cdot, x)$, and in which
+$\sum_{w, w'} [B^{-1}]_{w w'} \langle f_w, (B c)_{w'} k(\cdot, x) \rangle_{\mathcal{H}_k}
+= \sum_w c_w f_w(x) = c^T \mathbf{f}(x)$. It therefore has reproducing kernel $K_\theta$, and
+\eqref{eq:sepnorm} follows from the uniqueness of the RKHS.
+
+\emph{Step 3: change of variables.} Let $T := f_1 - f_0$ and $m := f_0 - \gamma\, T$, i.e.
+$(m, T)^T = A\, (f_0, f_1)^T$ with
+$A = \begin{bmatrix} 1 + \gamma & -\gamma \\ -1 & 1 \end{bmatrix}$. Using
+$v_T = b_{00} + b_{11} - 2 b_{01}$ and $\gamma\, v_T = b_{01} - b_{00}$,
+\[
+A B A^T =
+\begin{bmatrix}
+b_{00} - \gamma^2 v_T & (b_{01} - b_{00}) - \gamma\, v_T \\
+(b_{01} - b_{00}) - \gamma\, v_T & v_T
+\end{bmatrix}
+=
+\begin{bmatrix} v_m & 0 \\ 0 & v_T \end{bmatrix},
+\]
+because $b_{00} - (b_{01} - b_{00})^2 / v_T = \det B / v_T = v_m$. Both $v_T$ and $v_m$ are positive
+as $B \succ 0$. Hence $B^{-1} = A^T\, \mathrm{diag}(v_m^{-1}, v_T^{-1})\, A$, and \eqref{eq:sepnorm}
+becomes
+\[
+\|\mathbf{f}\|^2 = \frac{1}{v_T}\, \|T\|^2_{\mathcal{H}_k}
++ \frac{1}{v_m}\, \|f_0 - \gamma\, T\|^2_{\mathcal{H}_k} .
+\]
+Since $f_{W_i}(X_i) = f_0(X_i) + W_i\, T(X_i)$ and $(f_0, f_1) \mapsto (f_0, T)$ is a bijection of
+$\mathcal{H}_k \times \mathcal{H}_k$, substituting into \eqref{eq:J} shows that $J$ is the objective
+of (8). By Step 1 its unique minimizer is
+$(\hat{f}_0, \hat{T}) = (\hat{f}_{\theta, 0},\, \hat{f}_{\theta, 1} - \hat{f}_{\theta, 0})$.
+\hfill $\square$
+
+% ---------------------------------------------------------------------------
+\section*{Appendix C: Proof of Theorem 4}
+
+\textbf{Definition (ridge-penalized kernel mean matching).} For $w \in \{0, 1\}$ with $n_w \geq 1$,
+let
+\[
+\hat{\mu}_w \;:=\; \frac{1}{n_w} \sum_{i : W_i = w} \Phi_\theta(X_i)\, u_{1 - w}
+\]
+be the mean, over the units of arm $w$, of their \emph{counterfactual} representations. We define
+\begin{equation}
+\mathrm{KMM}_\theta(\hat{P}_w, \hat{P}_{1 - w}) \;:=\;
+\min_{a \in \mathbb{R}^n}\;
+\Big\| \hat{\mu}_w - \sum_{j=1}^n a_j\, \Phi_\theta(X_j)\, u_{W_j} \Big\|^2
++ \sum_{j=1}^n \sigma^2_{W_j} a_j^2
+\;=\; q_\theta(\hat{\mu}_w) .
+\label{eq:kmm}
+\end{equation}
+That is, the factual representations are reweighted to match $\hat{\mu}_w$, with a ridge penalty
+on the weights. If $n_w = 0$, the term $n_w\, \mathrm{KMM}_\theta(\hat{P}_w, \hat{P}_{1-w})$ is
+read as zero.
+
+\emph{Proof of Theorem 4.} Let $g_i := \Phi_\theta(X_i)\, u_{1 - W_i}$. Since
+$Y_i^{(1 - W_i)} = f_{1 - W_i}(X_i) + \epsilon_{i, 1 - W_i}$ with the counterfactual noise independent
+of $(\mathbf{f}, \mathcal{D})$, Lemma 1 gives
+$\mathrm{Var}_\theta[\, Y_i^{(1 - W_i)} \mid \mathcal{D}\,] = q_\theta(g_i) + \sigma^2_{1 - W_i}$,
+so
+\[
+\big\| \mathrm{Var}_\theta[\mathbf{Y}^{(1 - \mathbf{W})} \mid \mathcal{D}] \big\|_1
+= \sum_{w} \sum_{i : W_i = w} q_\theta(g_i) + n_1 \sigma_0^2 + n_0 \sigma_1^2 .
+\]
+Fix $w$ with $n_w \geq 1$. The $g_i$ with $W_i = w$ have mean $\hat{\mu}_w$, and for any quadratic
+form the cross terms with the centred points cancel, so
+\begin{equation}
+\sum_{i : W_i = w} q_\theta(g_i) \;=\; n_w\, q_\theta(\hat{\mu}_w)
++ \sum_{i : W_i = w} q_\theta(g_i - \hat{\mu}_w)
+\;\geq\; n_w\, \mathrm{KMM}_\theta(\hat{P}_w, \hat{P}_{1 - w}),
+\label{eq:gap}
+\end{equation}
+because $q_\theta \geq 0$. Summing over $w$ proves the claim. \hfill $\square$
+
+\textbf{Remarks.} (i) By \eqref{eq:gap} the slack in Theorem 4 is exactly
+$\sum_i q_\theta(g_i - \hat{\mu}_{W_i})$, the posterior variance of the counterfactual latent values
+around their arm-wise means. (ii) If the two tasks are a priori independent, i.e.
+$[K_\theta]_{01} \equiv 0$, then $\hat{\mu}_1$ is orthogonal to the factual representers of the
+treated units, the optimal weights in \eqref{eq:kmm} vanish on them, and
+\[
+\mathrm{KMM}_\theta(\hat{P}_1, \hat{P}_0) = \min_{a}\;
+\Big\| \frac{1}{n_1} \sum_{i : W_i = 1} \phi_0(X_i) - \sum_{j : W_j = 0} a_j\, \phi_0(X_j)
+\Big\|^2 + \sigma_0^2\, \|a\|_2^2 ,
+\]
+where $\phi_0$ is the feature map of $[K_\theta]_{00}$. This is the kernel mean matching
+objective of [30], with the constraints on the weights replaced by a ridge penalty.
+(iii) For correlated tasks the weights in \eqref{eq:kmm} must range over the units of both arms:
+a unit's own factual outcome is informative about its counterfactual. If the weights were restricted
+to the opposite arm, each $q_\theta(g_i)$ would be bounded from above rather than from below, and the
+inequality of Theorem 4 could fail (for example, when $n = n_1 = 1$ and $[K_\theta]_{01} \neq 0$).
+
+% ---------------------------------------------------------------------------
+\section*{Appendix D: Proof of Theorem 5}
+
+Here $\mathbf{f} \in \mathcal{H}$ is the fixed true PO function with
+$\|\mathbf{f}\| \leq \fnormbound$, and $Y_j^{(W_j)} = f_{W_j}(X_j) + \epsilon_j$, where, conditional
+on $(\mathbf{X}, \mathbf{W})$, the $\epsilon_j$ are independent with mean zero and
+$\mathrm{Var}(\epsilon_j) \leq \sigma^2_{W_j}$. Only these two moments are used.
+
+\emph{Pointwise bound.} Fix $x \in \mathcal{X}$ and let $g_x := \Phi_\theta(x)\, \mathbf{e}$, so that
+$T(x) = \langle \mathbf{f}, g_x \rangle$ and, by Lemma 1, $\hat{T}_\theta(x) = a^T \mathbf{Y}$ with
+$a := a_{g_x}$ the minimizer in \eqref{eq:q}. Since $Y_j^{(W_j)} = \langle \mathbf{f}, h_j \rangle
++ \epsilon_j$,
+\[
+\hat{T}_\theta(x) - T(x) = \Big\langle \mathbf{f},\, \sum_{j} a_j h_j - g_x \Big\rangle
++ \sum_j a_j\, \epsilon_j .
+\]
+The first term is deterministic and the second has mean zero, so by the Cauchy--Schwarz inequality
+\begin{align}
+\mathbb{E}_\epsilon \big[ (\hat{T}_\theta(x) - T(x))^2 \big]
+&\;\leq\; \fnormbound^2\, \Big\| g_x - \sum_j a_j h_j \Big\|^2 + \sum_j \sigma^2_{W_j} a_j^2
+\nonumber \\
+&\;\leq\; \max(1, \fnormbound^2)\; q_\theta(g_x)
+\;=\; \max(1, \fnormbound^2)\; \mathrm{Var}_\theta[\, T(x) \mid \mathcal{D}\,] ,
+\label{eq:pointwise}
+\end{align}
+where the last two steps use that $a$ attains the minimum in \eqref{eq:q}, and Lemma 1.
+
+\emph{First bound.} Integrate \eqref{eq:pointwise} against $P(X = x)$ and exchange the integral
+with $\mathbb{E}_\epsilon$ (Tonelli); the posterior variance does not depend on the outcomes.
+
+\emph{Second bound.} Apply \eqref{eq:pointwise} at $x = X_i$. Since
+$T(X_i) = \pm\,( f_{1 - W_i}(X_i) - f_{W_i}(X_i) )$ and
+$\mathrm{Var}(U - V) \leq 2\, \mathrm{Var}(U) + 2\, \mathrm{Var}(V)$,
+\[
+\mathrm{Var}_\theta[\, T(X_i) \mid \mathcal{D}\,]
+\;\leq\; 2\, \mathrm{Var}_\theta[\, f_{1 - W_i}(X_i) \mid \mathcal{D}\,]
++ 2\, \mathrm{Var}_\theta[\, f_{W_i}(X_i) \mid \mathcal{D}\,] .
+\]
+By Lemma 1, $\mathrm{Var}_\theta[f_{W_i}(X_i) \mid \mathcal{D}] = q_\theta(h_i) \leq \sigma^2_{W_i}$,
+taking $a$ in \eqref{eq:q} to be the $i$-th basis vector. If $\sigma_0 = \sigma_1$, then
+$\sigma^2_{W_i} = \sigma^2_{1 - W_i}$ and therefore
+\[
+\mathrm{Var}_\theta[\, T(X_i) \mid \mathcal{D}\,]
+\;\leq\; 2\, \big( \mathrm{Var}_\theta[\, f_{1 - W_i}(X_i) \mid \mathcal{D}\,] + \sigma^2_{1 - W_i} \big)
+\;=\; 2\, \mathrm{Var}_\theta[\, Y_i^{(1 - W_i)} \mid \mathcal{D}\,] .
+\]
+Averaging over $i$ gives the second bound. \hfill $\square$
+
+\textbf{Remark.} Without the assumption $\sigma_0 = \sigma_1$, the same argument gives the second
+bound with the constant $2$ replaced by
+$2 \max(1,\, \sigma_0^2 / \sigma_1^2,\, \sigma_1^2 / \sigma_0^2)$.

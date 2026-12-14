@@ -1,0 +1,63 @@
+% ---------------------------------------------------------------------------
+% Theorem 6 (selection guarantee) and its proof. Fragment; \input it after
+% appendix_proofs_thm3-5.tex, whose notation, Lemma 1 and Appendix D it uses.
+% Requires amsmath and amssymb.
+% ---------------------------------------------------------------------------
+
+% ----- statement, for Section 4 of the main text -----
+\textbf{Theorem 6 (Risk-based empirical Bayes certifies the in-sample PEHE)}
+\emph{Let $\Theta$ be finite and let $Q(\theta) := \|\mathbf{Y}^{(\mathbf{W})} -
+\mathbb{E}_\theta[\mathbf{f} \mid \mathcal{D}]\|_2^2 + \|\mathrm{Var}_\theta[\mathbf{Y}^{(1-\mathbf{W})}
+\mid \mathcal{D}]\|_1$ be the objective of Theorem 2. Suppose that, for every $\theta \in \Theta$,
+the true PO function satisfies $\|\mathbf{f}\|_{\mathcal{H}_{K_\theta}} \leq B_\theta$ and
+$\sigma_0 = \sigma_1$, and that, conditional on $(\mathbf{X}, \mathbf{W})$, the noise variables
+$\epsilon_{i, W_i}$ are independent, centred and Gaussian with variances at most $\sigma^2_{W_i}$.
+Fix $\delta \in (0, 1)$ and let $c_\theta := B_\theta^2 + 2 \log(2 n |\Theta| / \delta)$. Then, with
+probability at least $1 - \delta$ over the noise, simultaneously for all $\theta \in \Theta$,}
+\begin{equation}
+\frac{1}{n} \sum_{i=1}^n \big( \hat{T}_\theta(X_i) - T(X_i) \big)^2
+\;\leq\; \frac{2 c_\theta}{n}\, \big\| \mathrm{Var}_\theta[\mathbf{Y}^{(1-\mathbf{W})} \mid \mathcal{D}] \big\|_1
+\;\leq\; \frac{2 c_\theta}{n}\, Q(\theta) .
+\label{eq:selection}
+\end{equation}
+\emph{In particular, \eqref{eq:selection} holds at any hyper-parameter selected from the data,
+including the risk-based empirical Bayes choice $\theta^* = \arg\min_{\theta \in \Theta} Q(\theta)$.
+If moreover $B_\theta \leq B$ for all $\theta$, then on the same event the in-sample PEHE of
+$\hat{T}_{\theta^*}$ is at most $\tfrac{2}{n} \big( B^2 + 2 \log(2 n |\Theta| / \delta) \big)
+\min_{\theta \in \Theta} Q(\theta)$.}
+
+% ----- proof, for the appendix -----
+\section*{Appendix E: Proof of Theorem 6}
+
+Fix $\theta \in \Theta$ and $i$, and use the notation of Appendix D with $x = X_i$: $g := g_{X_i}$,
+$a := a_{g}$, and
+\[
+\hat{T}_\theta(X_i) - T(X_i) = \Big\langle \mathbf{f},\, \sum_j a_j h_j - g \Big\rangle
++ \sum_j a_j\, \epsilon_j .
+\]
+Let $u := \| g - \sum_j a_j h_j \|$ and $v := ( \sum_j \sigma^2_{W_j} a_j^2 )^{1/2}$, so that
+$u^2 + v^2 = q_\theta(g) = \mathrm{Var}_\theta[T(X_i) \mid \mathcal{D}]$ by \eqref{eq:q} and Lemma 1.
+The first term is at most $B_\theta\, u$ in absolute value. The second is a centred Gaussian
+variable with variance at most $v^2$, so with $t := (2 \log(2 n |\Theta| / \delta))^{1/2}$,
+\[
+P_\epsilon \Big( \Big| \sum_j a_j \epsilon_j \Big| > t\, v \Big) \;\leq\; 2 e^{-t^2 / 2}
+\;=\; \frac{\delta}{n |\Theta|} .
+\]
+By the union bound over the $n |\Theta|$ pairs $(\theta, i)$, with probability at least $1 - \delta$
+we have $|\sum_j a_j \epsilon_j| \leq t\, v$ for all of them. On this event, by the Cauchy--Schwarz
+inequality in $\mathbb{R}^2$,
+\[
+\big( \hat{T}_\theta(X_i) - T(X_i) \big)^2 \;\leq\; (B_\theta\, u + t\, v)^2
+\;\leq\; (B_\theta^2 + t^2)(u^2 + v^2) \;=\; c_\theta\, \mathrm{Var}_\theta[\, T(X_i) \mid \mathcal{D}\,]
+\]
+for all $\theta$ and $i$. Since $\sigma_0 = \sigma_1$, the last step of Appendix D gives
+$\mathrm{Var}_\theta[T(X_i) \mid \mathcal{D}] \leq 2\, \mathrm{Var}_\theta[Y_i^{(1 - W_i)} \mid \mathcal{D}]$,
+and averaging over $i$ yields the first inequality in \eqref{eq:selection}. The second holds because
+$Q(\theta) \geq \| \mathrm{Var}_\theta[\mathbf{Y}^{(1-\mathbf{W})} \mid \mathcal{D}] \|_1$. As the event
+does not depend on $\theta$, the bound holds for every data-dependent choice of $\theta$. For the
+last claim, apply \eqref{eq:selection} at $\theta^*$ with $c_{\theta^*} \leq B^2 + 2 \log(2 n |\Theta| /
+\delta)$ and use $Q(\theta^*) = \min_\theta Q(\theta)$.
+\hfill $\square$
+
+\textbf{Remark.} The proof uses Gaussianity only through the tail bound, so the result holds for
+independent sub-Gaussian noise with variance proxies at most $\sigma^2_{W_i}$.

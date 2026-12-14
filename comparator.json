@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "CMGP.theorem2_bayesianPEHERisk_posteriorMean",
+    "CMGP.theorem2_riskBasedEmpiricalBayes",
+    "CMGP.theorem2_condExp",
+    "CMGP.gaussianProcess_posteriorMean",
+    "CMGP.gaussianProcess_counterfactualVariance",
+    "CMGP.theorem2_gaussianProcess",
+    "CMGP.exists_isGaussianProcessModel",
+    "CMGP.theorem3_posteriorMean",
+    "CMGP.theorem3_multiTaskRegularizer",
+    "CMGP.theorem3_unique",
+    "CMGP.theorem4_kernelMeanMatching",
+    "CMGP.theorem4_condVar",
+    "CMGP.kernelMeanMatching_eq_posteriorVariance",
+    "CMGP.gaussianProcess_effectVariance",
+    "CMGP.theorem5_pointwise",
+    "CMGP.theorem5_inSample",
+    "CMGP.theorem5_population",
+    "CMGP.theorem6_selectionGuarantee",
+    "CMGP.theorem6_minimizer",
+    "CMGP.gaussianNoise_hasSubgaussianMGF"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
