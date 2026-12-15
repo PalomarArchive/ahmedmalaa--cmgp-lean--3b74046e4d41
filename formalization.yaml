@@ -10,39 +10,59 @@ project:
     Theorem 6 is not in the paper: it was developed during this formalization, no literature
     search was made for it, and its novelty is unknown. Setting: each subject has two potential
     outcomes f_w(X_i) plus noise, one of which is observed, and a multi-task Gaussian process
-    prior is placed on (f_0, f_1). Theorem 2 gives a theoretical criterion for the
-    hyper-parameters: the squared error on the factual outcomes plus the total posterior
-    variance of the counterfactual outcomes is n times the Bayesian PEHE risk of the posterior
-    mean (PEHE: precision in estimating heterogeneous effects), so minimizing one minimizes the
-    other. The algorithm of the paper minimizes a leave-one-out objective instead, which is not
-    formalized. Theorem 3: for a separable kernel B k with B positive definite, and with T the
-    treatment effect f_1 - f_0, the pair (posterior mean of f_0, posterior mean of T) is the
-    unique minimizer, in the coordinates (f_0, T), of a penalized least squares problem that
-    penalizes T and a shared component f_0 - gamma T. Theorem 4 bounds the counterfactual
-    variance term from below by ridge-penalized kernel mean matching discrepancies between the
-    treated and control groups. Theorem 5 is frequentist. Assume that the true function is
-    represented by a feature vector of norm at most B, and that the factual noise variables are
-    independent and centred with variances at most the model's noise variances. Then the mean
-    squared error of the estimated effect is at most max(1, B^2) times its posterior variance.
-    If in addition the model's noise standard deviations are equal in the two arms, the
-    expected in-sample PEHE is at most 2 max(1, B^2) / n times the counterfactual variance
-    term. Theorem 6: let the hyper-parameter set be finite, and assume that every candidate
-    represents the same true latent values by a feature vector of norm at most B_theta, that
-    every candidate has equal model noise standard deviations in the two arms, and that the
-    noise variables are independent and sub-Gaussian with variance proxies at most the model
-    noise variances of every candidate. Then with probability at least 1 - delta the in-sample
-    PEHE is at most 2 (B_theta^2 + 2 log(2 n |Theta| / delta)) / n times the counterfactual
-    variance term, hence at most that multiple of the criterion of Theorem 2, simultaneously
-    for all candidates; with a common norm bound this holds at every minimizer of that
-    criterion with the minimum of the criterion on the right. The guarantee is for minimizers
-    of the criterion of Theorem 2 and does not cover the leave-one-out objective of the paper's
-    algorithm. Theorems 3 to 6 are stated in a feature space of the kernel: norm bounds and
-    penalties are norms of feature vectors, which are RKHS norms for the canonical feature map
-    of the kernel, and the smallest norm of a representing vector in a general Hilbert feature
-    space. Other adaptations are listed under fidelity. According to the manuscript, its
-    Theorems 3 to 5 were derived with an AI model and revised by the authors; Theorem 6 and all
-    Lean statements and proofs were written by an AI agent and machine-checked; see automation
-    and review. Licence: Apache-2.0.
+    prior is placed on (f_0, f_1). Two error measures appear and are different. The oracle loss
+    of the paper's equation (4) is the mean squared difference between the estimated effect and
+    the difference of the two noisy potential outcomes; it includes the noise of both outcomes.
+    The latent-effect PEHE (precision in estimating heterogeneous effects) is the squared error
+    against the latent effect T = f_1 - f_0. Theorem 2 concerns the oracle loss. Its posterior
+    expectation given the data, which the paper calls the Bayesian PEHE risk, equals for the
+    posterior mean estimator 1/n times a criterion: the squared error on the factual outcomes
+    plus the total posterior variance of the counterfactual outcomes. Minimizing that risk over
+    the hyper-parameters is therefore minimizing the criterion. In the two statements of
+    Theorem 2 for an arbitrary posterior law, the latent values are not assumed integrable and
+    their means are Mathlib integrals, which are zero for a non-integrable function; these two
+    statements are about ordinary posterior means only when the latent values are integrable,
+    as they are in the model-level and Gaussian statements. The algorithm of the paper
+    minimizes a leave-one-out objective instead of the criterion, and that objective is not
+    formalized. The statements of Theorems 3 to 6 assume model noise standard deviations that
+    are strictly positive in both arms; the one exception is an auxiliary algebraic identity
+    between two closed-form expressions in Theorem 3, which has no hypotheses and is a
+    statement about posterior means only when the factual covariance is invertible. Theorems 3
+    to 6 are stated in a feature space of the kernel, where a function is represented by a
+    feature vector. The RKHS norm of a function is the minimum of the norms of
+    the vectors that represent it. The Lean penalties and norm bounds use the norm of the
+    particular vector supplied, which equals the RKHS norm for the canonical feature map and
+    can be larger otherwise, since adding a component orthogonal to all feature vectors keeps
+    the function and increases the norm. Theorem 3: for a separable kernel B k with B positive
+    definite, with fhat_0 and fhat_1 the closed-form posterior-mean vectors of the two
+    potential-outcome functions and That = fhat_1 - fhat_0, the pair (fhat_0, That) is the
+    unique minimizer, in the coordinates (baseline f_0, treatment effect T), of a penalized
+    least squares objective whose penalties are the squared norms of T and of f_0 - gamma T,
+    suitably scaled. Theorem 4 bounds the total closed-form posterior variance of the
+    counterfactual outcomes from below by ridge-penalized kernel mean matching discrepancies
+    between the two arms, as defined in this formalization. Theorem 5 is frequentist and
+    concerns the latent-effect PEHE. Assume that the true function is represented by a supplied
+    feature vector of norm at most B, and that the factual noise variables are independent and
+    centred with variances at most the model noise variances. Then the mean squared error of
+    the estimated effect against the latent effect is at most max(1, B^2) times its closed-form
+    posterior variance. If in addition the model noise standard deviations are equal in the two
+    arms, the expected in-sample latent-effect PEHE is at most 2 max(1, B^2) / n times the
+    counterfactual variance term. Theorem 6 concerns the in-sample latent-effect PEHE. Let the
+    hyper-parameter set be finite, and assume that every candidate has model noise standard
+    deviations that are strictly positive in both arms and equal in the two arms, that every
+    candidate represents the same true latent values by a supplied feature vector of norm at
+    most B_theta, and that the noise variables are independent and sub-Gaussian with variance
+    proxies at most the model noise variances of every candidate. Then with probability at
+    least 1 - delta the in-sample latent-effect PEHE is at most
+    2 (B_theta^2 + 2 log(2 n |Theta| / delta)) / n times the counterfactual variance term,
+    hence at most that multiple of the criterion of Theorem 2, simultaneously for all
+    candidates; with a common norm bound this holds at every minimizer of that criterion with
+    the minimum of the criterion on the right. The guarantee is for minimizers of the criterion
+    of Theorem 2 and does not cover the leave-one-out objective of the paper's algorithm. Other
+    adaptations are listed under fidelity. According to the manuscript, its Theorems 3 to 5
+    were derived with an AI model and revised by the authors; Theorem 6 and all Lean statements
+    and proofs were written by an AI agent and machine-checked; see automation and review.
+    Licence: Apache-2.0.
   authors:
     - "Ahmed Alaa"
   license: "Apache-2.0"
@@ -113,8 +133,10 @@ status:
     experiments. Theorem 6 concerns the criterion of Theorem 2, not the leave-one-out
     objective used in the paper's algorithm, requires a finite hyper-parameter set, the same
     truth represented by every candidate, model noise variances that dominate the noise
-    variance proxies, and equal model noise standard deviations in the two arms, and bounds the
-    in-sample PEHE only. Theorem 6 was developed during the formalization and its novelty is
+    variance proxies, and model noise standard deviations that are strictly positive and equal
+    in the two arms, and bounds the in-sample latent-effect PEHE only. Theorem 2 is about the
+    oracle loss against the noisy potential outcomes, which is a different quantity from the
+    latent-effect PEHE of Theorems 5 and 6. Theorem 6 was developed during the formalization and its novelty is
     unknown. No regular
     conditional distribution is constructed, so the arbitrary-posterior statements of
     Theorem 2 and the conditional-expectation statements are not linked by a formal
@@ -175,7 +197,13 @@ automation:
 fidelity:
   divergences: >-
     Theorem 2. (1) Features and treatment assignments are fixed and the potential-outcomes
-    function is represented by its 2n values f_w(X_i) at the features of the dataset. (2) In
+    function is represented by its 2n values f_w(X_i) at the features of the dataset. The loss
+    in Theorem 2 is the oracle loss of equation (4), empiricalPEHE, whose target is the
+    difference of the two noisy potential outcomes; its posterior expectation,
+    bayesianPEHERisk, includes the counterfactual noise and is not the latent-effect PEHE of
+    Theorems 5 and 6, which is the squared error against f_1 - f_0 (inSamplePEHE for the
+    dataset). The two can differ: with both latent outcomes known to be zero and a zero
+    estimate, the latent-effect error is zero and the oracle risk is positive. (2) In
     theorem2_bayesianPEHERisk_posteriorMean and theorem2_riskBasedEmpiricalBayes the posterior
     given the data is an arbitrary probability measure, and the identity
     E[Y_i^(1-W_i) | D] = E[f_{1-W_i}(X_i) | D], which the paper derives from zero-mean noise
@@ -206,8 +234,10 @@ fidelity:
     RKHS of the kernel. In a general Hilbert feature space the RKHS norm is the smallest norm
     of a representing vector, so a function of RKHS norm at most B has some representing
     vector of norm at most B, but a feature space with redundant directions also contains
-    representing vectors of larger norm, and the bound B of Theorems 5 and 6 and the penalties
-    of Theorem 3 refer to the vector actually used. The kernel matrix at the data is the Gram
+    representing vectors of larger norm: adding a component orthogonal to all feature vectors
+    keeps the function and increases the norm. The Lean statements use the norm of the vector
+    supplied, not the minimum: the bound B of Theorems 5 and 6 is a hypothesis on the supplied
+    vector, and the penalties of Theorem 3 are evaluated at the supplied vectors. The kernel matrix at the data is the Gram
     matrix of the feature vectors. Neither the existence of the RKHS nor these identifications
     are formalized, and Mathlib's RKHS class is not used. H need not be complete, and in
     Theorem 3 the minimum is over all of H. (9) In
@@ -250,7 +280,13 @@ fidelity:
     sub-Gaussianity with variance proxy at most the model noise variance sigma_{theta,W_j}^2
     of every candidate, which centred Gaussian noise of no larger variance satisfies; the same
     true latent values must be represented in the feature space of every candidate; and every
-    candidate must have equal model noise standard deviations in the two arms. The objective
+    candidate must have model noise standard deviations that are strictly positive in both arms
+    and equal in the two arms. Strict positivity is needed: with two treated units having the
+    same factual feature vector, zero counterfactual feature vectors, and zero actual and model
+    noise, the factual covariance is singular, the closed forms return a zero estimate and zero
+    counterfactual variances, and the in-sample PEHE is positive. Theorems 3, 4 and 5 assume
+    strictly positive model noise standard deviations as well. The error in Theorem 6 is the
+    in-sample latent-effect PEHE. The objective
     in it is the closed form of the criterion of Theorem 2, and theorem6_minimizer is about
     minimizers of that criterion over the finite set, not about the leave-one-out objective of
     Algorithm 1. For n = 0 the right-hand sides are zero by Lean's division convention.
@@ -269,17 +305,18 @@ review:
     No human review of the Lean statements or proofs had been carried out when this snapshot was
     prepared; the maintainer should read Challenge.lean against the manuscript and update this
     field. History: a snapshot containing only the Theorem 2 statements was declined by Palomar
-    on research interest on 13 December 2026. The package with Theorems 3 to 6 (commit
-    37eff7ec8858dc4b261ff7a840bbb5be68e4c984) passed Palomar's mechanical verification, and its
-    editorial review requested changes to the public abstract and to the account of the
-    statements. This snapshot makes those changes in the documentation: the abstract, README,
-    this file, SCOPE-AUDIT.md and the docstrings in the Lean files. No definition, statement or
-    proof was changed; the elaborated definitions and the types of the twenty advertised
-    theorems were compared with those of the verified commit and are identical. Machine checks
-    of this snapshot on 13 December 2026 with Lean v4.35.0-rc2 and the pinned Mathlib revision:
-    lake build succeeded; all twenty advertised theorems depend only on propext,
-    Classical.choice and Quot.sound; lake comparator, in its bubblewrap sandbox with the
-    con-ron and nanoda kernels and Lean's kernel, accepted the solution. Details are in
+    on research interest on 13 December 2026. The package with Theorems 3 to 6 passed
+    Palomar's mechanical verification at commits 37eff7ec8858dc4b261ff7a840bbb5be68e4c984 and
+    a706162263985d3d9d91e2f932049a86c5ae9c86, and two editorial reviews requested changes to
+    the public abstract and to the account of the statements. This snapshot makes the changes
+    requested by the second review, in the documentation only: the abstract, README, this file,
+    SCOPE-AUDIT.md and the comments in the Lean files. No definition, statement or proof was
+    changed since the first verified commit; the elaborated definitions and the types of the
+    twenty advertised theorems were compared with those of that commit and are identical.
+    Machine checks of this snapshot on 14 December 2026 with Lean v4.35.0-rc2 and the pinned
+    Mathlib revision: lake build succeeded; all twenty advertised theorems depend only on
+    propext, Classical.choice and Quot.sound; lake comparator, in its bubblewrap sandbox with
+    the con-ron and nanoda kernels and Lean's kernel, accepted the solution. Details are in
     SCOPE-AUDIT.md. Before formalization, the agent compared both sides of Theorems 3 to 5
     numerically on random instances and simulated Theorem 6; these are sanity checks, not
     proofs, and are also recorded there. The documentation build and GitHub CI were not run by
@@ -292,12 +329,12 @@ alignment:
       lean: "CMGP.theorem2_bayesianPEHERisk_posteriorMean"
       module: "Solution"
       status: "adapted"
-      note: "For an arbitrary posterior law with square-integrable counterfactual outcomes whose posterior means equal those of the corresponding latent values, the Bayesian PEHE risk of the posterior mean estimator equals 1/n times the factual squared error plus the sum of posterior counterfactual variances. The latent values are not assumed integrable: posteriorMean is Mathlib's integral, which is zero for a non-integrable latent value, and for such a value the mean-equality hypothesis and the conclusion refer to that conventional value and not to an ordinary posterior mean. With integrable latent values the statement is about ordinary posterior means."
+      note: "For an arbitrary posterior law with square-integrable counterfactual outcomes whose posterior means equal those of the corresponding latent values, the Bayesian PEHE risk of the posterior mean estimator, which is the posterior expectation of the oracle loss against the difference of the two noisy potential outcomes and not the latent-effect PEHE, equals 1/n times the factual squared error plus the sum of posterior counterfactual variances. The latent values are not assumed integrable: posteriorMean is Mathlib's integral, which is zero for a non-integrable latent value, and for such a value the mean-equality hypothesis and the conclusion refer to that conventional value and not to an ordinary posterior mean. With integrable latent values the statement is about ordinary posterior means."
     - source: "Theorem 2, minimizer"
       lean: "CMGP.theorem2_riskBasedEmpiricalBayes"
       module: "Solution"
       status: "adapted"
-      note: "For a family of such posterior laws indexed by a hyper-parameter, a hyper-parameter minimizes the Bayesian PEHE risk of its posterior mean estimator if and only if it minimizes the objective of Theorem 2. Existence of a minimizer is not asserted. As in the risk identity, the means are Mathlib integrals and are ordinary posterior means only for integrable latent values."
+      note: "For a family of such posterior laws indexed by a hyper-parameter, a hyper-parameter minimizes the Bayesian PEHE risk (the posterior expectation of the oracle loss against the noisy potential outcomes) of its posterior mean estimator if and only if it minimizes the objective of Theorem 2. Existence of a minimizer is not asserted. As in the risk identity, the means are Mathlib integrals and are ordinary posterior means only for integrable latent values."
     - source: "Theorem 2 with the model of equation (2)"
       lean: "CMGP.theorem2_condExp"
       module: "Solution"
@@ -342,7 +379,7 @@ alignment:
       lean: "CMGP.theorem4_kernelMeanMatching"
       module: "Solution"
       status: "adapted"
-      note: "With the posterior counterfactual variances in closed form, their 1-norm is at least n_1 KMM(P_1, P_0) + n_0 KMM(P_0, P_1) + n_1 sigma_0^2 + n_0 sigma_1^2. The discrepancy KMM is defined in this formalization (the manuscript defers its definition to an appendix): the weights range over the units of both arms."
+      note: "For strictly positive noise standard deviations, with the posterior counterfactual variances in closed form, their 1-norm is at least n_1 KMM(P_1, P_0) + n_0 KMM(P_0, P_1) + n_1 sigma_0^2 + n_0 sigma_1^2. The discrepancy KMM is defined in this formalization (the manuscript defers its definition to an appendix): the weights range over the units of both arms."
     - source: "Theorem 4, in the Gaussian process model"
       lean: "CMGP.theorem4_condVar"
       module: "Solution"
@@ -362,12 +399,12 @@ alignment:
       lean: "CMGP.theorem5_pointwise"
       module: "Solution"
       status: "adapted"
-      note: "For any linear functional represented by g, the mean squared error over the noise of its posterior mean is at most max(1, B^2) times its posterior variance, when the truth is represented by a feature vector of norm at most B. The bound B is on the norm of that feature vector, which is the RKHS norm of the truth for the canonical feature map or a minimum-norm representing vector. The factual noise variables are independent, centred and square-integrable with variances at most the model noise variances; Gaussianity is not assumed."
+      note: "For any linear functional represented by g, the mean squared error over the noise of its posterior mean is at most max(1, B^2) times its posterior variance, when the model noise standard deviations are strictly positive in both arms and the truth is represented by a supplied feature vector of norm at most B. The error is against the latent quantity. The bound B is on the norm of the supplied vector; the RKHS norm of the truth is the minimum over representing vectors and equals the supplied norm for the canonical feature map or a minimum-norm representing vector. The factual noise variables are independent, centred and square-integrable with variances at most the model noise variances; Gaussianity is not assumed."
     - source: "Theorem 5, second bound (in-sample PEHE)"
       lean: "CMGP.theorem5_inSample"
       module: "Solution"
       status: "adapted"
-      note: "Under the hypotheses of the pointwise form (truth represented by a feature vector of norm at most B; independent, centred, square-integrable noise with variances at most the model's) and equal model noise standard deviations in the two arms, the expectation over the noise of the in-sample PEHE is at most 2 max(1, B^2) / n times the 1-norm of the posterior counterfactual variances in closed form. Without equal noise standard deviations the bound can fail."
+      note: "Under the hypotheses of the pointwise form (strictly positive model noise standard deviations; truth represented by a supplied feature vector of norm at most B; independent, centred, square-integrable noise with variances at most the model's) and equal model noise standard deviations in the two arms, the expectation over the noise of the in-sample latent-effect PEHE is at most 2 max(1, B^2) / n times the 1-norm of the posterior counterfactual variances in closed form. Without equal noise standard deviations the bound can fail."
     - source: "Theorem 5, first bound (PEHE)"
       lean: "CMGP.theorem5_population"
       module: "Solution"
@@ -377,12 +414,12 @@ alignment:
       lean: "CMGP.theorem6_selectionGuarantee"
       module: "Solution"
       status: "other"
-      note: "For a finite hyper-parameter set, under three hypotheses: every candidate represents the same true latent values in its feature space by a feature vector of norm at most B_theta; every candidate has equal model noise standard deviations in the two arms; the noise variables are independent and sub-Gaussian with variance proxies at most the model noise variances of every candidate. Then with probability at least 1 - delta the in-sample PEHE is at most 2 (B_theta^2 + 2 log(2 n |Theta| / delta)) / n times the 1-norm of the posterior counterfactual variances, which is at most the same multiple of the closed form of the criterion of Theorem 2 (factual squared error plus counterfactual variance), simultaneously for all hyper-parameters. No literature search was made for this result."
+      note: "For a finite hyper-parameter set, under three hypotheses: every candidate represents the same true latent values in its feature space by a supplied feature vector of norm at most B_theta; every candidate has model noise standard deviations that are strictly positive in both arms and equal in the two arms; the noise variables are independent and sub-Gaussian with variance proxies at most the model noise variances of every candidate. Then with probability at least 1 - delta the in-sample latent-effect PEHE is at most 2 (B_theta^2 + 2 log(2 n |Theta| / delta)) / n times the 1-norm of the posterior counterfactual variances, which is at most the same multiple of the closed form of the criterion of Theorem 2 (factual squared error plus counterfactual variance), simultaneously for all hyper-parameters. No literature search was made for this result."
     - source: "Not in the cited manuscript: Theorem 6 at a minimizer of the criterion of Theorem 2"
       lean: "CMGP.theorem6_minimizer"
       module: "Solution"
       status: "other"
-      note: "Under the hypotheses of theorem6_selectionGuarantee with a common norm bound B, with probability at least 1 - delta every hyper-parameter minimizing the criterion of Theorem 2 (gpEmpiricalBayesObjective, factual squared error plus counterfactual variance) over the finite set on the observed data has in-sample PEHE at most 2 (B^2 + 2 log(2 n |Theta| / delta)) / n times the value of that criterion at every hyper-parameter, hence times its minimum. The statement is about minimizers of this criterion; it does not apply to the leave-one-out objective minimized by Algorithm 1 of the paper."
+      note: "Under the hypotheses of theorem6_selectionGuarantee with a common norm bound B, with probability at least 1 - delta every hyper-parameter minimizing the criterion of Theorem 2 (gpEmpiricalBayesObjective, factual squared error plus counterfactual variance) over the finite set on the observed data has in-sample latent-effect PEHE at most 2 (B^2 + 2 log(2 n |Theta| / delta)) / n times the value of that criterion at every hyper-parameter, hence times its minimum. The statement is about minimizers of this criterion; it does not apply to the leave-one-out objective minimized by Algorithm 1 of the paper."
     - source: "Theorem 5 and Theorem 6 (Gaussian noise)"
       lean: "CMGP.gaussianNoise_hasSubgaussianMGF"
       module: "Solution"

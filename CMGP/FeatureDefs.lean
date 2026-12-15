@@ -41,7 +41,10 @@ noncomputable def featurePosteriorVariance {n : ℕ} {H : Type*} [NormedAddCommG
 
 /-- The in-sample PEHE `(1/n) ∑ᵢ (T̂_θ(Xᵢ) - T(Xᵢ))²` of the Gaussian process estimate of the
 treatment effects, where `T̂_θ(Xᵢ)` is the difference of the posterior means of the two latent
-values of subject `i` given the factual outcomes `y`, and `T i` is the true effect `T(Xᵢ)`. -/
+values of subject `i` given the factual outcomes `y`, and `T i` is the true effect `T(Xᵢ)`.
+This is the latent-effect PEHE: the error is against the latent effect `f_1(Xᵢ) - f_0(Xᵢ)`,
+unlike the oracle loss `empiricalPEHE` of Theorem 2, whose target is the difference of the two
+noisy potential outcomes. -/
 noncomputable def inSamplePEHE {n : ℕ} (W : Fin n → Bool)
     (K : Matrix (Fin n × Bool) (Fin n × Bool) ℝ) (σ : Bool → ℝ≥0) (y : Fin n → ℝ)
     (T : Fin n → ℝ) : ℝ :=

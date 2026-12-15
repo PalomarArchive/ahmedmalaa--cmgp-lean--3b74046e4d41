@@ -208,7 +208,7 @@ variable {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- **Theorem 4 (counterfactual variance as a balancing criterion).**
 `‖Var_θ[Y^(1-W) | D]‖₁ ≥ n₁ KMM_θ(P̂₁, P̂₀) + n₀ KMM_θ(P̂₀, P̂₁) + n₁ σ₀² + n₀ σ₁²`, with the
-posterior variances in closed form. -/
+posterior variances in closed form. The noise standard deviations are strictly positive. -/
 theorem theorem4_kernelMeanMatching (hσ : ∀ w, 0 < σ w) :
     (armSize W true : ℝ) * kernelMeanMatching Φ W σ true
         + (armSize W false : ℝ) * kernelMeanMatching Φ W σ false
@@ -250,10 +250,12 @@ theorem gaussianProcess_effectVariance {f ε : Fin n → Bool → Ω → ℝ}
 feature vector `β` with `‖β‖ ≤ B`; for the canonical feature map this is `‖f‖_{H_{K_θ}} ≤ B`.
 The prior need not be correct. The factual outcomes
 are `Yⱼ = ⟪β, Φ (j, W j)⟫ + εⱼ` with independent, centred, square-integrable noise of variance at
-most `σ²_{Wⱼ}` (Gaussianity is not needed). Then for the linear functional represented by any
+most `σ²_{Wⱼ}` (Gaussianity is not needed), where the model's noise standard deviations are
+strictly positive in both arms. Then for the linear functional represented by any
 `g`, the mean squared error of its posterior mean is at most `max(1, B²)` times its posterior
-variance. With `g = Φ_θ(x) e` this bounds `E_ε (T̂_θ(x) - T(x))²` by
-`max(1, B²) Var_θ[T(x) | D]`. -/
+variance. With `g = Φ_θ(x) e` this bounds `E_ε (T̂_θ(x) - T(x))²`, the squared error against
+the latent treatment effect, by `max(1, B²) Var_θ[T(x) | D]`. The bound `B` is on the norm of
+the supplied vector `β`, which can exceed the RKHS norm of the function it represents. -/
 theorem theorem5_pointwise [IsProbabilityMeasure P] (hσ : ∀ w, 0 < σ w) (β : H) (B : ℝ)
     (hβ : ‖β‖ ≤ B) (ε : Fin n → Ω → ℝ) (hindep : iIndepFun ε P) (hε : ∀ j, MemLp (ε j) 2 P)
     (hε0 : ∀ j, ∫ ω, ε j ω ∂P = 0) (hεvar : ∀ j, Var[ε j; P] ≤ (σ (W j) : ℝ) ^ 2) (g : H) :
@@ -261,9 +263,10 @@ theorem theorem5_pointwise [IsProbabilityMeasure P] (hσ : ∀ w, 0 < σ w) (β 
       ≤ max 1 (B ^ 2) * featurePosteriorVariance Φ W σ g := by
   exact integral_sq_featurePosteriorMean_sub_le Φ W σ hσ β hβ ε hindep hε hε0 hεvar g
 
-/-- **Theorem 5, second bound.** Under the hypotheses of `theorem5_pointwise` (independent,
-centred noise with variances at most the model's) and equal model noise standard deviations
-in the two arms, the expected in-sample PEHE is at most
+/-- **Theorem 5, second bound.** Under the hypotheses of `theorem5_pointwise` (strictly positive
+model noise standard deviations; independent, centred noise with variances at most the model's)
+and equal model noise standard deviations in the two arms, the expected in-sample PEHE against
+the latent treatment effects is at most
 `2 max(1, B²) / n` times `‖Var_θ[Y^(1-W) | D]‖₁`. -/
 theorem theorem5_inSample [IsProbabilityMeasure P] (hσ : ∀ w, 0 < σ w)
     (hσeq : σ true = σ false) (β : H) (B : ℝ) (hβ : ‖β‖ ≤ B) (ε : Fin n → Ω → ℝ)
@@ -304,13 +307,14 @@ theorem theorem5_population {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerP
   exact integrable_and_integral_integral_sq_effect_error_le W σ μX φ hφ X hσ β hβ ε hindep hε hε0 hεvar hint
 
 /-- **Theorem 6 (risk-based empirical Bayes certifies the in-sample PEHE).** Let `Θ` be a finite
-set of hyper-parameters, each with its own feature space `H θ`, representation `Φ θ` and noise
-standard deviations `σ θ`, equal in the two arms. Suppose every candidate represents the same
+set of hyper-parameters, each with its own feature space `H θ`, representation `Φ θ` and model
+noise standard deviations `σ θ`, strictly positive in both arms and equal in the two arms.
+Suppose every candidate represents the same
 truth: the true latent values `fstar i w` are represented in the feature space of every `θ` by
 some feature vector `β θ` with `‖β θ‖ ≤ B θ`. Suppose the noise variables are independent and
 sub-Gaussian, and that the model noise variance `σ²_{θ,Wⱼ}` of every candidate is at least the
-variance proxy of `εⱼ`. Then with probability at least `1 - δ`, simultaneously for all `θ`, the in-sample PEHE is
-at most `2 (B_θ² + 2 log(2 n |Θ| / δ)) / n` times `‖Var_θ[Y^(1-W) | D]‖₁`, which in turn is at
+variance proxy of `εⱼ`. Then with probability at least `1 - δ`, simultaneously for all `θ`, the
+in-sample PEHE against the latent treatment effects is at most `2 (B_θ² + 2 log(2 n |Θ| / δ)) / n` times `‖Var_θ[Y^(1-W) | D]‖₁`, which in turn is at
 most the same multiple of the objective of Theorem 2 (factual squared error plus
 counterfactual variance, `gpEmpiricalBayesObjective`). Since the event does not depend on `θ`,
 the bound holds at any hyper-parameter selected from the data, in particular at a minimizer of

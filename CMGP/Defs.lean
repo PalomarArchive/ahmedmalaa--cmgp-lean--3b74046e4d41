@@ -28,7 +28,12 @@ with `e = [-1, 1]ᵀ`.
 Here `fhat i w` is the value `f̂_w(Xᵢ)` of the estimated potential-outcomes function at the
 feature of subject `i`, so that `f̂ᵀ(Xᵢ) e = fhat i true - fhat i false` is the estimated
 treatment effect, `yF i` is the factual outcome `Yᵢ^(Wᵢ)` and `yC i` is the counterfactual
-outcome `Yᵢ^(1-Wᵢ)`. For `n = 0` the value is `0`. -/
+outcome `Yᵢ^(1-Wᵢ)`. For `n = 0` the value is `0`.
+
+The target `(1 - 2 Wᵢ) (Yᵢ^(1-Wᵢ) - Yᵢ^(Wᵢ))` is the difference `Yᵢ^(1) - Yᵢ^(0)` of the two noisy
+potential outcomes, not the latent effect `f_1(Xᵢ) - f_0(Xᵢ)`. This loss therefore includes the
+noise of both outcomes. The squared error against the latent effect, used in Theorems 5 and 6,
+is `inSamplePEHE`. -/
 noncomputable def empiricalPEHE {n : ℕ} (W : Fin n → Bool) (fhat : Fin n → Bool → ℝ)
     (yF yC : Fin n → ℝ) : ℝ :=
   (1 / (n : ℝ)) * ∑ i, (fhat i true - fhat i false
@@ -36,7 +41,8 @@ noncomputable def empiricalPEHE {n : ℕ} (W : Fin n → Bool) (fhat : Fin n →
 
 /-- The Bayesian PEHE risk of a point estimate, equations (7) and (13) of the paper: the oracle
 loss `empiricalPEHE` integrated over the posterior law of the counterfactual outcomes given the
-observed data. The posterior is represented by a measure `Q` on a sample space `S` together with
+observed data. It is a risk for the oracle loss against the noisy potential outcomes and
+includes the counterfactual noise; it is not the latent-effect PEHE of Theorems 5 and 6. The posterior is represented by a measure `Q` on a sample space `S` together with
 the random variables `yC i : S → ℝ` (the counterfactual outcomes `Yᵢ^(1-Wᵢ)`); the factual
 outcomes `yF` and the point estimate `fhat` are fixed given the data. -/
 noncomputable def bayesianPEHERisk {n : ℕ} {S : Type*} [MeasurableSpace S]

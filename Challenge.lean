@@ -33,38 +33,54 @@ throughout. The potential-outcomes function enters only through its values at th
 the dataset, and `f i w` stands for `f_w(Xᵢ)`. The factual outcome is `Yᵢ^(Wᵢ)` and the
 counterfactual outcome is `Yᵢ^(1-Wᵢ)`, with `1 - Wᵢ` written `!W i`.
 
+Two error measures appear and are different quantities. Theorem 2 is about the oracle loss of
+equation (4), `(1/n) ∑ᵢ (f̂_1(Xᵢ) - f̂_0(Xᵢ) - (Yᵢ^(1) - Yᵢ^(0)))²`, which compares the estimated
+effect with the difference of the two noisy potential outcomes (`empiricalPEHE`). Its posterior
+expectation is what the paper calls the Bayesian PEHE risk; it includes the counterfactual
+noise and can be positive when the latent effect is estimated exactly. Theorems 5 and 6 are
+about the latent-effect PEHE, the squared error `(T̂(x) - T(x))²` against the latent effect
+`T = f_1 - f_0`, at a point, integrated over `x`, or averaged over the dataset (`inSamplePEHE`).
+
 ## Informal statements
 
-* **Theorem 2.** For the posterior mean estimator `f̂_θ = E_θ[f | D]`, the Bayesian PEHE risk is
+* **Theorem 2.** For the posterior mean estimator `f̂_θ = E_θ[f | D]`, the posterior expectation
+  of the oracle loss against the noisy potential outcomes (the Bayesian PEHE risk) is
   `R(θ, f̂_θ; D) = (1/n) (‖Y^(W) - E_θ[f | D]‖₂² + ‖Var_θ[Y^(1-W) | D]‖₁)`, so its minimizers
   over `θ` are the minimizers of the bracket.
-* **Theorem 3.** For a separable kernel `K_θ = B k` with `B ≻ 0`, let `f̂₀, f̂₁` be the posterior
+* **Theorem 3.** For a separable kernel `K_θ = B k` with `B ≻ 0` and positive noise standard
+  deviations, let `f̂₀, f̂₁` be the posterior
   means of the two potential-outcome functions and `T̂ = f̂₁ - f̂₀`. In the coordinates
   `(f₀, T)`, the pair `(f̂₀, T̂)` is the minimizer of
   `∑ᵢ σ_{Wᵢ}⁻² (Yᵢ - f₀(Xᵢ) - Wᵢ T(Xᵢ))² + ‖T‖²/v_T + ‖f₀ - γT‖²/v_m`; the fitted
   potential-outcome functions are `(f̂₀, f̂₀ + T̂)`.
 * **Theorem 4.** `‖Var_θ[Y^(1-W) | D]‖₁ ≥ n₁ KMM_θ(P̂₁, P̂₀) + n₀ KMM_θ(P̂₀, P̂₁) + n₁σ₀² + n₀σ₁²`
-  for a ridge-penalized kernel mean matching discrepancy.
-* **Theorem 5.** If the truth is represented by a feature vector of norm at most `B` and the
-  noise is independent and centred with variances at most the model's, then
+  for a ridge-penalized kernel mean matching discrepancy and positive noise standard
+  deviations.
+* **Theorem 5.** Let the model's noise standard deviations be strictly positive in both arms.
+  If the truth is represented by a feature vector of norm at most `B` and the noise is
+  independent and centred with variances at most the model's, then
   `E_ε (T̂_θ(x) - T(x))² ≤ max(1, B²) Var_θ[T(x) | D]`. If moreover the model's noise standard
-  deviations are equal in the two arms, the expected in-sample PEHE is at most
+  deviations are equal in the two arms, the expected in-sample latent-effect PEHE is at most
   `(2 max(1, B²) / n) ‖Var_θ[Y^(1-W) | D]‖₁`.
 * **Theorem 6.** Let `Θ` be finite. Suppose every `θ ∈ Θ` represents the same true latent values
-  by a feature vector of norm at most `B_θ`, has equal model noise standard deviations in the
-  two arms, and has model noise variances at least the variance proxies of the independent
-  sub-Gaussian noise. Then with probability at least `1 - δ` the in-sample PEHE is at most
+  by a feature vector of norm at most `B_θ`, has model noise standard deviations that are
+  strictly positive in both arms and equal in the two arms, and has model noise variances at
+  least the variance proxies of the independent sub-Gaussian noise. Then with probability at
+  least `1 - δ` the in-sample latent-effect PEHE is at most
   `(2 (B_θ² + 2 log(2n|Θ|/δ)) / n) ‖Var_θ[Y^(1-W) | D]‖₁` simultaneously for all `θ`, hence at
   any minimizer of the objective of Theorem 2. The paper's Algorithm 1 minimizes a
   leave-one-out objective, which this guarantee does not cover.
 
 Theorem 2 is stated for arbitrary posterior laws, inside the Bayesian model, and in closed form
 for the Gaussian process model. In the first form the means are Mathlib integrals, which are
-`0` for latent values that are not integrable. Theorems 3 to 6 are stated in a feature space of
-the kernel: a function is represented by a vector `v` with values `⟪v, Φ(x)⟫`, and every norm
-in a statement is the norm of a feature vector. That norm is the RKHS norm for the canonical
-feature map of the kernel; in a general feature space a representing vector can have a larger
-norm than the function it represents. The closed forms use Mathlib's matrix inverse, which is
+`0` for latent values that are not integrable, so those two statements are about ordinary
+posterior means only when the latent values are integrable. Theorems 3 to 6 are stated in a
+feature space of the kernel: a function is represented by a vector `v` with values
+`⟪v, Φ(x)⟫`. The RKHS norm of a function is the minimum of the norms of the vectors
+representing it. The penalties and bounds in the statements use the norm of the particular
+vector supplied, which equals the RKHS norm for the canonical feature map and can be larger
+otherwise: adding a component orthogonal to all feature vectors keeps the function and
+increases the norm. The closed forms use Mathlib's matrix inverse, which is
 `0` for a singular matrix. The `sorry`s below are the deliberate statement holes; the proofs
 are in `Solution.lean`.
 -/
@@ -87,7 +103,12 @@ with `e = [-1, 1]ᵀ`.
 Here `fhat i w` is the value `f̂_w(Xᵢ)` of the estimated potential-outcomes function at the
 feature of subject `i`, so that `f̂ᵀ(Xᵢ) e = fhat i true - fhat i false` is the estimated
 treatment effect, `yF i` is the factual outcome `Yᵢ^(Wᵢ)` and `yC i` is the counterfactual
-outcome `Yᵢ^(1-Wᵢ)`. For `n = 0` the value is `0`. -/
+outcome `Yᵢ^(1-Wᵢ)`. For `n = 0` the value is `0`.
+
+The target `(1 - 2 Wᵢ) (Yᵢ^(1-Wᵢ) - Yᵢ^(Wᵢ))` is the difference `Yᵢ^(1) - Yᵢ^(0)` of the two noisy
+potential outcomes, not the latent effect `f_1(Xᵢ) - f_0(Xᵢ)`. This loss therefore includes the
+noise of both outcomes. The squared error against the latent effect, used in Theorems 5 and 6,
+is `inSamplePEHE`. -/
 noncomputable def empiricalPEHE {n : ℕ} (W : Fin n → Bool) (fhat : Fin n → Bool → ℝ)
     (yF yC : Fin n → ℝ) : ℝ :=
   (1 / (n : ℝ)) * ∑ i, (fhat i true - fhat i false
@@ -95,7 +116,8 @@ noncomputable def empiricalPEHE {n : ℕ} (W : Fin n → Bool) (fhat : Fin n →
 
 /-- The Bayesian PEHE risk of a point estimate, equations (7) and (13) of the paper: the oracle
 loss `empiricalPEHE` integrated over the posterior law of the counterfactual outcomes given the
-observed data. The posterior is represented by a measure `Q` on a sample space `S` together with
+observed data. It is a risk for the oracle loss against the noisy potential outcomes and
+includes the counterfactual noise; it is not the latent-effect PEHE of Theorems 5 and 6. The posterior is represented by a measure `Q` on a sample space `S` together with
 the random variables `yC i : S → ℝ` (the counterfactual outcomes `Yᵢ^(1-Wᵢ)`); the factual
 outcomes `yF` and the point estimate `fhat` are fixed given the data. -/
 noncomputable def bayesianPEHERisk {n : ℕ} {S : Type*} [MeasurableSpace S]
@@ -226,7 +248,10 @@ noncomputable def featurePosteriorVariance {n : ℕ} {H : Type*} [NormedAddCommG
 
 /-- The in-sample PEHE `(1/n) ∑ᵢ (T̂_θ(Xᵢ) - T(Xᵢ))²` of the Gaussian process estimate of the
 treatment effects, where `T̂_θ(Xᵢ)` is the difference of the posterior means of the two latent
-values of subject `i` given the factual outcomes `y`, and `T i` is the true effect `T(Xᵢ)`. -/
+values of subject `i` given the factual outcomes `y`, and `T i` is the true effect `T(Xᵢ)`.
+This is the latent-effect PEHE: the error is against the latent effect `f_1(Xᵢ) - f_0(Xᵢ)`,
+unlike the oracle loss `empiricalPEHE` of Theorem 2, whose target is the difference of the two
+noisy potential outcomes. -/
 noncomputable def inSamplePEHE {n : ℕ} (W : Fin n → Bool)
     (K : Matrix (Fin n × Bool) (Fin n × Bool) ℝ) (σ : Bool → ℝ≥0) (y : Fin n → ℝ)
     (T : Fin n → ℝ) : ℝ :=
@@ -488,7 +513,7 @@ variable {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- **Theorem 4 (counterfactual variance as a balancing criterion).**
 `‖Var_θ[Y^(1-W) | D]‖₁ ≥ n₁ KMM_θ(P̂₁, P̂₀) + n₀ KMM_θ(P̂₀, P̂₁) + n₁ σ₀² + n₀ σ₁²`, with the
-posterior variances in closed form. -/
+posterior variances in closed form. The noise standard deviations are strictly positive. -/
 theorem theorem4_kernelMeanMatching (hσ : ∀ w, 0 < σ w) :
     (armSize W true : ℝ) * kernelMeanMatching Φ W σ true
         + (armSize W false : ℝ) * kernelMeanMatching Φ W σ false
@@ -530,10 +555,12 @@ theorem gaussianProcess_effectVariance {f ε : Fin n → Bool → Ω → ℝ}
 feature vector `β` with `‖β‖ ≤ B`; for the canonical feature map this is `‖f‖_{H_{K_θ}} ≤ B`.
 The prior need not be correct. The factual outcomes
 are `Yⱼ = ⟪β, Φ (j, W j)⟫ + εⱼ` with independent, centred, square-integrable noise of variance at
-most `σ²_{Wⱼ}` (Gaussianity is not needed). Then for the linear functional represented by any
+most `σ²_{Wⱼ}` (Gaussianity is not needed), where the model's noise standard deviations are
+strictly positive in both arms. Then for the linear functional represented by any
 `g`, the mean squared error of its posterior mean is at most `max(1, B²)` times its posterior
-variance. With `g = Φ_θ(x) e` this bounds `E_ε (T̂_θ(x) - T(x))²` by
-`max(1, B²) Var_θ[T(x) | D]`. -/
+variance. With `g = Φ_θ(x) e` this bounds `E_ε (T̂_θ(x) - T(x))²`, the squared error against
+the latent treatment effect, by `max(1, B²) Var_θ[T(x) | D]`. The bound `B` is on the norm of
+the supplied vector `β`, which can exceed the RKHS norm of the function it represents. -/
 theorem theorem5_pointwise [IsProbabilityMeasure P] (hσ : ∀ w, 0 < σ w) (β : H) (B : ℝ)
     (hβ : ‖β‖ ≤ B) (ε : Fin n → Ω → ℝ) (hindep : iIndepFun ε P) (hε : ∀ j, MemLp (ε j) 2 P)
     (hε0 : ∀ j, ∫ ω, ε j ω ∂P = 0) (hεvar : ∀ j, Var[ε j; P] ≤ (σ (W j) : ℝ) ^ 2) (g : H) :
@@ -541,9 +568,10 @@ theorem theorem5_pointwise [IsProbabilityMeasure P] (hσ : ∀ w, 0 < σ w) (β 
       ≤ max 1 (B ^ 2) * featurePosteriorVariance Φ W σ g := by
   sorry
 
-/-- **Theorem 5, second bound.** Under the hypotheses of `theorem5_pointwise` (independent,
-centred noise with variances at most the model's) and equal model noise standard deviations
-in the two arms, the expected in-sample PEHE is at most
+/-- **Theorem 5, second bound.** Under the hypotheses of `theorem5_pointwise` (strictly positive
+model noise standard deviations; independent, centred noise with variances at most the model's)
+and equal model noise standard deviations in the two arms, the expected in-sample PEHE against
+the latent treatment effects is at most
 `2 max(1, B²) / n` times `‖Var_θ[Y^(1-W) | D]‖₁`. -/
 theorem theorem5_inSample [IsProbabilityMeasure P] (hσ : ∀ w, 0 < σ w)
     (hσeq : σ true = σ false) (β : H) (B : ℝ) (hβ : ‖β‖ ≤ B) (ε : Fin n → Ω → ℝ)
@@ -584,13 +612,14 @@ theorem theorem5_population {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerP
   sorry
 
 /-- **Theorem 6 (risk-based empirical Bayes certifies the in-sample PEHE).** Let `Θ` be a finite
-set of hyper-parameters, each with its own feature space `H θ`, representation `Φ θ` and noise
-standard deviations `σ θ`, equal in the two arms. Suppose every candidate represents the same
+set of hyper-parameters, each with its own feature space `H θ`, representation `Φ θ` and model
+noise standard deviations `σ θ`, strictly positive in both arms and equal in the two arms.
+Suppose every candidate represents the same
 truth: the true latent values `fstar i w` are represented in the feature space of every `θ` by
 some feature vector `β θ` with `‖β θ‖ ≤ B θ`. Suppose the noise variables are independent and
 sub-Gaussian, and that the model noise variance `σ²_{θ,Wⱼ}` of every candidate is at least the
-variance proxy of `εⱼ`. Then with probability at least `1 - δ`, simultaneously for all `θ`, the in-sample PEHE is
-at most `2 (B_θ² + 2 log(2 n |Θ| / δ)) / n` times `‖Var_θ[Y^(1-W) | D]‖₁`, which in turn is at
+variance proxy of `εⱼ`. Then with probability at least `1 - δ`, simultaneously for all `θ`, the
+in-sample PEHE against the latent treatment effects is at most `2 (B_θ² + 2 log(2 n |Θ| / δ)) / n` times `‖Var_θ[Y^(1-W) | D]‖₁`, which in turn is at
 most the same multiple of the objective of Theorem 2 (factual squared error plus
 counterfactual variance, `gpEmpiricalBayesObjective`). Since the event does not depend on `θ`,
 the bound holds at any hyper-parameter selected from the data, in particular at a minimizer of
